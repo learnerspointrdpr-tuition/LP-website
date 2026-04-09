@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parent Dashboard | Learners' Point</title>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <a class="logo" href="../index.html"><img src="../assets/images/logo.png" alt="Learners' Point logo"></a>
+    <nav class="side-menu">
+      <a class="active" href="#overview">Overview</a>
+      <a href="parent-children.html">Children</a>
+      <a href="parent-meetings.html">Book Meeting</a>
+      <a href="#announcements">Announcements</a>
+      <a href="#" id="logoutBtn">Logout</a>
+    </nav>
+  </aside>
+
+  <main class="main-panel">
+    <header class="dashboard-hero" id="overview">
+      <div class="dashboard-hero-grid">
+        <div>
+          <div class="page-kicker">Parent Module</div>
+          <h1 class="page-title">Parent Portal</h1>
+          <p class="page-copy">Monitor your child's attendance, fee updates, notices, test performance, and mentor meetings from one trusted parent dashboard.</p>
+          <div class="dashboard-toolbar">
+            <a class="btn btn-primary" href="parent-children.html">View Children</a>
+            <a class="btn btn-outline" href="parent-meetings.html">Open Meetings</a>
+          </div>
+        </div>
+        <div class="panel-surface panel-surface--tint">
+          <h3>Parent Snapshot</h3>
+          <p class="dashboard-soft-note">Stay informed without digging through multiple pages. Attendance, fees, meetings, and notices are all kept close at hand.</p>
+          <div class="ui-meta">
+            <span class="ui-pill">Attendance View</span>
+            <span class="ui-pill warm">Fee Updates</span>
+            <span class="ui-pill success">Meeting Booking</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="highlight-strip" style="margin-top:16px;">
+      <article class="highlight-item">
+        <strong>Parent Guidance</strong>
+        <p class="muted" id="parentGuidanceText">Review attendance and fee updates first, then use the meeting section if you need a discussion.</p>
+      </article>
+      <article class="highlight-item">
+        <strong>Academic Snapshot</strong>
+        <p class="muted" id="parentAcademicText">Recent test performance and mentor feedback help you track progress calmly.</p>
+      </article>
+      <article class="highlight-item">
+        <strong>Best Next Step</strong>
+        <p class="muted" id="parentActionText">Use filters to quickly identify low attendance or pending fee situations.</p>
+      </article>
+    </section>
+
+    <section class="dashboard-section-grid">
+      <article class="panel-surface" id="children">
+        <h3>Children Summary</h3>
+        <select id="childFilter" class="ui-input" style="max-width:260px;margin-top:12px;">
+          <option value="all">All Children</option>
+          <option value="low-attendance">Low Attendance (&lt;85%)</option>
+          <option value="pending-fee">Pending Fees</option>
+        </select>
+        <div id="childrenGrid" class="ui-card-grid" style="margin-top:12px;"></div>
+        <div class="helper-note">Use the filter above to quickly spot children needing immediate attention.</div>
+      </article>
+
+      <article class="panel-surface panel-surface--tint">
+        <h3>Messages For Parents</h3>
+        <ul id="messageList" class="ui-list" style="margin-top:12px;"></ul>
+        <div class="helper-note">Important academic updates and follow-up notes from the center appear here.</div>
+      </article>
+    </section>
+
+    <section class="dashboard-section-grid" style="margin-top:16px;">
+      <article class="panel-surface panel-surface--tint" id="meeting">
+        <h3>Book Mentor Meeting</h3>
+        <div class="ui-stack" style="margin-top:12px;">
+          <input id="meetingDate" class="ui-input" type="date">
+          <select id="meetingMode" class="ui-input">
+            <option value="In-Person">In-Person</option>
+            <option value="Online">Online</option>
+            <option value="Phone Call">Phone Call</option>
+          </select>
+          <select id="meetingChild" class="ui-input"></select>
+          <textarea id="meetingNote" class="ui-input" rows="3" placeholder="Concern or purpose of the meeting"></textarea>
+          <button id="bookMeetingBtn" class="btn btn-primary" type="button">Book Slot</button>
+          <p id="meetingStatus" class="muted"></p>
+        </div>
+        <div class="helper-note">For urgent academic concerns, mention the exact issue so the meeting can be prepared well.</div>
+      </article>
+
+      <article class="panel-surface">
+        <h3>Booked Meetings</h3>
+        <ul id="meetingList" class="ui-list" style="margin-top:12px;"></ul>
+      </article>
+    </section>
+
+    <section class="section" id="announcements" style="padding:16px 0 0;">
+      <article class="panel-surface">
+        <h3>Announcements</h3>
+        <ul id="annList" class="ui-list" style="margin-top:12px;"></ul>
+      </article>
+    </section>
+
+    <section class="dashboard-section-grid" style="margin-top:16px;">
+      <article class="panel-surface">
+        <h3>Fee History</h3>
+        <ul id="feeHistoryList" class="ui-list" style="margin-top:12px;"></ul>
+      </article>
+      <article class="panel-surface">
+        <h3>Recent Test Results</h3>
+        <ul id="testList" class="ui-list" style="margin-top:12px;"></ul>
+        <div class="helper-note" id="parentTestInsight">Recent test records help you understand progress before booking a discussion.</div>
+      </article>
+    </section>
+  </main>
+</div>
+
+<script src="../auth-guard.js"></script>
+<script>
+  let childrenData = [];
+
+  function getHeaders() {
+    const user = JSON.parse(localStorage.getItem('lp_user') || '{}');
+    return user?.token ? { Authorization: `Bearer ${user.token}` } : {};
+  }
+
+  function renderChildren(list) {
+    const root = document.getElementById('childrenGrid');
+    if (!list.length) {
+      root.innerHTML = '<p class="muted">No children records found.</p>';
+      return;
+    }
+    root.innerHTML = list.map((c) => `
+      <article class="ui-card-item">
+        <h4>${c.name}</h4>
+        <p class="muted">Class ${c.class}</p>
+        <p><strong>Attendance:</strong> ${c.attendance}%</p>
+        <p><strong>Fee:</strong> ${c.feeStatus}</p>
+        <p><strong>Status:</strong> ${c.status}</p>
+      </article>
+    `).join('');
+  }
+
+  function renderList(id, items, renderer, emptyText) {
+    const root = document.getElementById(id);
+    if (!items.length) {
+      root.innerHTML = `<li class="muted">${emptyText}</li>`;
+      return;
+    }
+    root.innerHTML = items.map(renderer).join('');
+  }
+
+  function populateChildSelect(children) {
+    const select = document.getElementById('meetingChild');
+    select.innerHTML = children.map((child) => `<option value="${child.id}">${child.name} - Class ${child.class}</option>`).join('');
+  }
+
+  async function loadParentPortal() {
+    const [parentRes, annRes] = await Promise.all([
+      fetch('/api/portal/parent/1', { headers: getHeaders() }),
+      fetch('/api/portal/announcements')
+    ]);
+    const parentData = await parentRes.json();
+    const annData = await annRes.json().catch(() => ({ announcements: [] }));
+    if (!parentRes.ok) throw new Error(parentData.error || 'Unable to load parent portal');
+
+    const parent = parentData.parent || {};
+    childrenData = parent.children || [];
+    renderChildren(childrenData);
+    populateChildSelect(childrenData);
+
+    const lowAttendanceCount = childrenData.filter((c) => Number(c.attendance) < 85).length;
+    const pendingFeeCount = childrenData.filter((c) => !String(c.feeStatus).toLowerCase().includes('paid')).length;
+    document.getElementById('parentGuidanceText').textContent =
+      lowAttendanceCount
+        ? `${lowAttendanceCount} child record${lowAttendanceCount > 1 ? 's show' : ' shows'} attendance below 85%. A mentor discussion may help.`
+        : 'Attendance looks stable right now. Regular review and test follow-up will help keep progress steady.';
+    document.getElementById('parentActionText').textContent =
+      pendingFeeCount
+        ? `${pendingFeeCount} child record${pendingFeeCount > 1 ? 's have' : ' has'} a non-paid fee status. You can review that in the summary and fee history.`
+        : 'Fee status looks settled. The next best step is checking results and mentor updates regularly.';
+
+    renderList('messageList', parent.messages || [], (item) => `
+      <li>
+        <strong>${item.title}</strong>
+        <p class="muted">${item.body}</p>
+      </li>
+    `, 'No messages available.');
+
+    renderList('meetingList', parent.meetings || [], (item) => `
+      <li>
+        <strong>${item.date} - ${item.mode}</strong>
+        <p class="muted">${item.note}</p>
+        <p class="muted">Status: ${item.status}</p>
+      </li>
+    `, 'No meetings booked yet.');
+
+    renderList('annList', annData.announcements || [], (item) => `
+      <li>
+        <strong>${item.title}</strong>
+        <p class="muted">${item.message}</p>
+      </li>
+    `, 'No announcements available.');
+
+    renderList('feeHistoryList', parent.feeHistory || [], (item) => `
+      <li>
+        <strong>${item.studentName}</strong>
+        <p class="muted">INR ${item.amount} | ${item.date}</p>
+        <p class="muted">${item.mode}</p>
+      </li>
+    `, 'No fee history available.');
+
+    renderList('testList', parent.tests || [], (item) => `
+      <li>
+        <strong>${item.exam} - ${item.subject}</strong>
+        <p class="muted">${item.studentId} | ${item.score}/${item.maxMarks}</p>
+      </li>
+    `, 'No test results available.');
+
+    const parentTests = parent.tests || [];
+    document.getElementById('parentAcademicText').textContent = parentTests.length
+      ? `There ${parentTests.length === 1 ? 'is 1 visible test result' : `are ${parentTests.length} visible test results`} available to review right now.`
+      : 'No test records are visible yet. Once assessments are entered, they will appear here for easy review.';
+    if (parentTests.length) {
+      const avg = Math.round(parentTests.reduce((sum, item) => sum + ((Number(item.score) / Number(item.maxMarks || 100)) * 100), 0) / parentTests.length);
+      document.getElementById('parentTestInsight').textContent = `The visible test records average about ${avg}%. This is useful context before a mentor meeting.`;
+    }
+  }
+
+  document.getElementById('childFilter').addEventListener('change', (e) => {
+    const value = e.target.value;
+    if (value === 'all') return renderChildren(childrenData);
+    if (value === 'low-attendance') return renderChildren(childrenData.filter((c) => Number(c.attendance) < 85));
+    if (value === 'pending-fee') return renderChildren(childrenData.filter((c) => !String(c.feeStatus).toLowerCase().includes('paid')));
+  });
+
+  document.getElementById('bookMeetingBtn').addEventListener('click', async () => {
+    const status = document.getElementById('meetingStatus');
+    const payload = {
+      date: document.getElementById('meetingDate').value,
+      mode: document.getElementById('meetingMode').value,
+      childId: document.getElementById('meetingChild').value,
+      note: document.getElementById('meetingNote').value.trim()
+    };
+    if (!payload.date || !payload.note) {
+      status.textContent = 'Please select a date and enter your meeting concern.';
+      return;
+    }
+    try {
+      const res = await fetch('/api/portal/parent/meetings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...getHeaders() },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Unable to book meeting');
+      status.textContent = `Meeting booked for ${data.meeting.date} (${data.meeting.mode}).`;
+      status.className = 'dashboard-status-success';
+      await loadParentPortal();
+    } catch (err) {
+      status.textContent = err.message;
+      status.className = 'muted';
+    }
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    localStorage.removeItem('lp_user');
+    window.location.href = '../login.html';
+  });
+
+  loadParentPortal().catch((err) => {
+    console.error(err);
+    alert('Unable to load parent portal.');
+  });
+</script>
+</body>
+</html>

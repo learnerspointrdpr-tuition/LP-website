@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Schedule | Learners' Point</title>
+  <link rel="stylesheet" href="/assets/css/styles.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <a class="logo" href="/index.html"><img src="/assets/images/logo.png" alt="Learners' Point logo"></a>
+    <nav class="side-menu">
+      <a href="teacher.html">Overview</a>
+      <a class="active" href="teacher-schedule.html">Schedule</a>
+      <a href="teacher-students.html">Students</a>
+      <a href="#" id="logoutBtn">Logout</a>
+    </nav>
+  </aside>
+  <main class="main-panel">
+    <header class="page-intro">
+      <div class="page-kicker">Teacher Module</div>
+      <h1 class="page-title">Teacher Schedule</h1>
+      <p class="page-copy">See the week clearly, stay on top of delivery, and move through batches with a cleaner daily teaching view.</p>
+    </header>
+    <section class="highlight-strip" style="margin-bottom:16px;">
+      <article class="highlight-item">
+        <strong>Schedule Focus</strong>
+        <p class="muted" id="teacherScheduleText">Keep your first batch and mode of delivery in mind before class begins.</p>
+      </article>
+      <article class="highlight-item">
+        <strong>Class Routine</strong>
+        <p class="muted">Use this page to stay aligned on timing, batch flow, and online/offline switches.</p>
+      </article>
+      <article class="highlight-item">
+        <strong>Teaching Rhythm</strong>
+        <p class="muted">A quick schedule check reduces rushed transitions and keeps sessions calmer.</p>
+      </article>
+    </section>
+    <section class="section" style="padding:0;">
+      <article class="panel-surface">
+        <h3>This Week's Schedule</h3>
+        <ul id="scheduleList" class="ui-list" style="margin-top:12px;"></ul>
+        <div class="helper-note">Confirm your first session timing before starting the day.</div>
+      </article>
+    </section>
+  </main>
+</div>
+<script src="/auth-guard.js"></script>
+<script>
+  function getHeaders() {
+    const user = JSON.parse(localStorage.getItem('lp_user') || '{}');
+    return user?.token ? { Authorization: `Bearer ${user.token}` } : {};
+  }
+  async function loadSchedule() {
+    const res = await fetch('/api/portal/teacher/1', { headers: getHeaders() });
+    const data = await res.json();
+    const teacher = data.teacher || {};
+    const schedule = teacher.schedule || [];
+    document.getElementById('teacherScheduleText').textContent =
+      schedule.length
+        ? `You currently have ${schedule.length} scheduled class${schedule.length > 1 ? 'es' : ''} visible in this view.`
+        : 'No schedule entries are visible right now.';
+    document.getElementById('scheduleList').innerHTML = (teacher.schedule || []).map((item) => `
+      <li>
+        <strong>${item.batch}</strong>
+        <p class="muted">${item.day} | ${item.time}</p>
+        <p class="muted">${item.mode}</p>
+      </li>
+    `).join('') || '<li class="muted">No schedule available.</li>';
+  }
+  document.getElementById('logoutBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    localStorage.removeItem('lp_user');
+    window.location.href = '../login.html';
+  });
+  loadSchedule().catch((err) => alert(err.message));
+</script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payments | Learners' Point</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="lp-homepage">
+  <header class="navbar lp-navbar">
+    <div class="container nav-inner">
+      <a class="logo lp-brand" href="index.html" aria-label="Learners' Point home">
+        <img src="assets/images/logo.png" alt="Learners' Point logo">
+        <div>
+          <strong>LEARNERS' POINT</strong>
+          <span>Learn to Excel</span>
+        </div>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="courses.html">Batches</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="testimonials.html">Testimonials</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a class="active" href="payments.html">Payments</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <section class="lp-page-hero">
+      <div class="container lp-page-hero-inner">
+        <p class="lp-kicker">Payments help desk</p>
+        <h1>Request secure fee payment support from the LEARNERS' POINT team.</h1>
+        <p>Fee structure is shared during counselling or inquiry. Parents can send payment-related requests here and our team will guide the next step safely.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container lp-two-col">
+        <article class="card">
+          <div class="lp-section-head left">
+            <p class="lp-kicker">Payment support</p>
+            <h2>Common requests we handle</h2>
+          </div>
+          <ul class="lp-bullet-list">
+            <li>Batch fee payment assistance</li>
+            <li>Admission booking requests</li>
+            <li>Installment update support</li>
+            <li>Fee receipt re-issue</li>
+          </ul>
+          <p class="muted">For safety, this page records payment intent only. Final payment details are shared by the official Learners' Point team on your registered number or email.</p>
+        </article>
+
+        <article class="card">
+          <div class="lp-section-head left">
+            <p class="lp-kicker">Submit request</p>
+            <h2>Create a payment request</h2>
+          </div>
+          <form id="paymentForm" class="contact-form-v2">
+            <input name="student_name" required placeholder="Student Name">
+            <input name="phone" required type="tel" placeholder="Phone Number">
+            <input name="email" required type="email" placeholder="Email Address">
+            <select name="request_type" required>
+              <option value="">Select Request Type</option>
+              <option>Batch Fee Payment</option>
+              <option>Admission Booking</option>
+              <option>Installment</option>
+              <option>Receipt Re-issue</option>
+            </select>
+            <input name="amount" required type="number" min="1" placeholder="Amount (INR)">
+            <textarea name="notes" placeholder="Class, batch, or other note"></textarea>
+            <div class="lp-button-row">
+              <button class="btn btn-primary" type="submit">Submit Payment Request</button>
+              <button id="createOrderBtn" class="btn btn-outline" type="button">Create Secure Payment Order</button>
+            </div>
+          </form>
+          <p id="paymentMsg" class="muted"></p>
+          <p id="paymentOrderMsg" class="muted"></p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="about-footer-v2">
+    <div class="container footer-grid-v2">
+      <div>
+        <h3>LEARNERS' POINT</h3>
+        <p>Trusted support for admissions, academics, and fee guidance.</p>
+        <p>Uttarakhand: +91 8449608063</p>
+        <p>Delhi: +91 98960 52711</p>
+        <p>Email: learnerspointrdpr@gmail.com</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <a href="index.html">Home</a>
+        <a href="courses.html">Batches</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div>
+        <h4>Need assistance?</h4>
+        <a class="btn btn-outline" href="https://wa.me/918449608063" target="_blank" rel="noopener">Chat on WhatsApp</a>
+        <a href="https://www.youtube.com/@Shivali_KhannaLP" target="_blank" rel="noopener">YouTube Channel</a>
+      </div>
+    </div>
+    <div class="container footer-copy-v2">Copyright 2026 Learners' Point. All rights reserved.</div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    LPApp.bindSimpleForm('#paymentForm', '#paymentMsg', 'Payment request submitted. Our team will contact you shortly.', 'payment_request');
+    document.getElementById('createOrderBtn').addEventListener('click', async () => {
+      const amount = Number(document.querySelector('#paymentForm input[name="amount"]').value || 0);
+      const msg = document.getElementById('paymentOrderMsg');
+      if (!amount) {
+        msg.textContent = 'Enter amount first.';
+        return;
+      }
+      msg.textContent = 'Creating payment order...';
+      try {
+        const data = await LPApp.createPaymentOrder({ amount, currency: 'INR' });
+        msg.textContent = `Order created via ${data.provider}: ${data.order?.id || 'success'}. Complete payment with the shared link.`;
+      } catch (err) {
+        msg.textContent = `Payment order failed: ${err.message}`;
+      }
+    });
+  </script>
+</body>
+</html>

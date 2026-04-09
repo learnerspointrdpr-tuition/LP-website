@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard | Learners' Point</title>
+  <link rel="stylesheet" href="/assets/css/styles.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <a class="logo" href="/index.html"><img src="/assets/images/logo.png" alt="Learners' Point logo"></a>
+    <nav class="side-menu">
+      <a class="active" href="#overview">Overview</a>
+      <a href="student-schedule.html">Schedule</a>
+      <a href="student-tests.html">Tests</a>
+      <a href="#announcements">Announcements</a>
+      <a href="#" id="logoutBtn">Logout</a>
+    </nav>
+  </aside>
+
+  <main class="main-panel">
+    <header class="dashboard-hero" id="overview">
+      <div class="dashboard-hero-grid">
+        <div>
+          <div class="page-kicker">Student Module</div>
+          <h1 class="page-title" id="studentName">Student Portal</h1>
+          <p class="page-copy">Track attendance, fees, tests, homework, and important messages from LEARNERS' POINT with a simpler and more motivating dashboard.</p>
+          <div class="dashboard-toolbar">
+            <a class="btn btn-primary" href="student-schedule.html">View Schedule</a>
+            <a class="btn btn-outline" href="student-tests.html">View Tests</a>
+          </div>
+        </div>
+        <div class="panel-surface panel-surface--tint">
+          <h3>Study Focus</h3>
+          <p class="dashboard-soft-note">Use this page as your daily check-in point for classes, homework, teacher notes, and recent results.</p>
+          <div class="ui-meta">
+            <span class="ui-pill">Attendance</span>
+            <span class="ui-pill warm">Homework</span>
+            <span class="ui-pill success">Performance</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="dashboard-stat-grid">
+      <article class="dashboard-stat-card blue"><p>Attendance</p><strong id="att">--%</strong></article>
+      <article class="dashboard-stat-card teal"><p>Assignments Pending</p><strong id="assign">--</strong></article>
+      <article class="dashboard-stat-card cyan"><p>Fee Status</p><strong id="fee">--</strong></article>
+      <article class="dashboard-stat-card orange"><p>Average Score</p><strong id="avgScore">--</strong></article>
+    </section>
+
+    <section class="highlight-strip" style="margin-top:16px;">
+      <article class="highlight-item">
+        <strong>Today's Focus</strong>
+        <p class="muted" id="studentFocusText">Stay regular with your class timing and finish your pending homework first.</p>
+      </article>
+      <article class="highlight-item">
+        <strong>Next Priority</strong>
+        <p class="muted" id="studentPriorityText">Check announcements and prepare for your upcoming test topics.</p>
+      </article>
+      <article class="highlight-item">
+        <strong>Learning Support</strong>
+        <p class="muted">Need help with a topic? Use your class notes and ask during the next doubt session.</p>
+      </article>
+    </section>
+
+    <section class="dashboard-section-grid" style="margin-top:16px;">
+      <article class="panel-surface" id="schedule">
+        <h3>Class Schedule</h3>
+        <ul id="scheduleList" class="ui-list" style="margin-top:12px;"></ul>
+        <div class="helper-note">Keep this schedule in mind before leaving for class or joining online.</div>
+      </article>
+      <article class="panel-surface panel-surface--tint">
+        <h3>Student Messages</h3>
+        <ul id="messageList" class="ui-list" style="margin-top:12px;"></ul>
+        <div class="helper-note">Mentor messages usually include guidance, reminders, or improvement points.</div>
+      </article>
+    </section>
+
+    <section class="dashboard-section-grid" style="margin-top:16px;">
+      <article class="panel-surface" id="tests">
+        <h3>Recent Test Results</h3>
+        <ul id="testList" class="ui-list" style="margin-top:12px;"></ul>
+        <div class="helper-note" id="testInsight">Your recent scores will appear here so you can track steady progress.</div>
+      </article>
+      <article class="panel-surface panel-surface--tint" id="announcements">
+        <h3>Announcements</h3>
+        <ul id="annList" class="ui-list" style="margin-top:12px;"></ul>
+      </article>
+    </section>
+
+    <section class="dashboard-section-grid" style="margin-top:16px;">
+      <article class="panel-surface">
+        <h3>Homework</h3>
+        <ul id="homeworkList" class="ui-list" style="margin-top:12px;"></ul>
+        <div class="helper-note" id="homeworkInsight">Complete pending work early so your doubts can be cleared in class.</div>
+      </article>
+      <article class="panel-surface">
+        <h3>Fee History</h3>
+        <ul id="feeHistoryList" class="ui-list" style="margin-top:12px;"></ul>
+      </article>
+    </section>
+  </main>
+</div>
+
+<script src="/auth-guard.js"></script>
+<script>
+  function getHeaders() {
+    const user = JSON.parse(localStorage.getItem('lp_user') || '{}');
+    return user?.token ? { Authorization: `Bearer ${user.token}` } : {};
+  }
+
+  function renderList(id, items, renderer, emptyText) {
+    const root = document.getElementById(id);
+    if (!items.length) {
+      root.innerHTML = `<li class="muted">${emptyText}</li>`;
+      return;
+    }
+    root.innerHTML = items.map(renderer).join('');
+  }
+
+  async function loadStudentPortal() {
+    const [studentRes, annRes] = await Promise.all([
+      fetch('/api/portal/student/1', { headers: getHeaders() }),
+      fetch('/api/portal/announcements')
+    ]);
+    const studentData = await studentRes.json();
+    const annData = await annRes.json().catch(() => ({ announcements: [] }));
+    if (!studentRes.ok) throw new Error(studentData.error || 'Unable to load student portal');
+
+    const student = studentData.student || {};
+    document.getElementById('studentName').textContent = `${student.name || 'Student'} Portal`;
+    document.getElementById('att').textContent = `${student.attendance ?? '--'}%`;
+    document.getElementById('assign').textContent = String(student.assignmentsPending ?? '--');
+    document.getElementById('fee').textContent = student.feeStatus || '--';
+    document.getElementById('avgScore').textContent = student.averageScore ? `${student.averageScore}%` : '--';
+
+    const assignmentsPending = Number(student.assignmentsPending || 0);
+    const attendance = Number(student.attendance || 0);
+    document.getElementById('studentFocusText').textContent =
+      assignmentsPending > 0
+        ? `You have ${assignmentsPending} pending assignment${assignmentsPending > 1 ? 's' : ''}. Finish them first to stay on track.`
+        : 'Great pace right now. Keep revising daily so your understanding stays strong.';
+    document.getElementById('studentPriorityText').textContent =
+      attendance < 85
+        ? 'Your attendance needs more consistency. Try not to miss regular classes.'
+        : 'Attendance looks steady. Focus next on revision and test preparation.';
+
+    renderList('scheduleList', student.schedule || [], (item) => `
+      <li>
+        <strong>${item.batch}</strong>
+        <p class="muted">${item.day} | ${item.time}</p>
+        <p class="muted">${item.mode}</p>
+      </li>
+    `, 'No schedule available.');
+
+    renderList('messageList', student.messages || [], (item) => `
+      <li>
+        <strong>${item.title}</strong>
+        <p class="muted">${item.body}</p>
+      </li>
+    `, 'No messages from mentors yet.');
+
+    renderList('testList', student.tests || [], (item) => `
+      <li>
+        <strong>${item.exam} - ${item.subject}</strong>
+        <p class="muted">Score ${item.score}/${item.maxMarks}</p>
+      </li>
+    `, 'No test records available.');
+
+    const tests = student.tests || [];
+    if (tests.length) {
+      const average = Math.round(tests.reduce((sum, item) => sum + ((Number(item.score) / Number(item.maxMarks || 100)) * 100), 0) / tests.length);
+      document.getElementById('testInsight').textContent = `Your visible tests average about ${average}%. Keep building consistency subject by subject.`;
+    }
+
+    renderList('annList', annData.announcements || [], (item) => `
+      <li>
+        <strong>${item.title}</strong>
+        <p class="muted">${item.message}</p>
+      </li>
+    `, 'No announcements available.');
+
+    renderList('homeworkList', student.homework || [], (item) => `
+      <li>
+        <strong>${item.title}</strong>
+        <p class="muted">${item.subject} | Due ${item.dueDate}</p>
+        <p class="muted">${item.note || 'No note'}</p>
+      </li>
+    `, 'No homework assigned.');
+
+    const homeworkCount = (student.homework || []).length;
+    document.getElementById('homeworkInsight').textContent =
+      homeworkCount
+        ? `${homeworkCount} homework item${homeworkCount > 1 ? 's are' : ' is'} visible here. Finish them before the due date where possible.`
+        : 'No homework is currently assigned. Use this time for revision and weak-topic practice.';
+
+    renderList('feeHistoryList', student.feeHistory || [], (item) => `
+      <li>
+        <strong>INR ${item.amount}</strong>
+        <p class="muted">${item.date} | ${item.mode}</p>
+        <p class="muted">${item.note || 'No note'}</p>
+      </li>
+    `, 'No fee history available.');
+  }
+
+  document.getElementById('logoutBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    localStorage.removeItem('lp_user');
+    window.location.href = '../login.html';
+  });
+
+  loadStudentPortal().catch((err) => {
+    console.error(err);
+    alert('Unable to load student portal.');
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+backend/node_modules/
+backend/data/
+backend/uploads/
+backend/.env
+database/
+*.log
+Thumbs.db
+Desktop.ini

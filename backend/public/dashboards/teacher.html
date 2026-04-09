@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Dashboard | Learners' Point</title>
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <style>
+    .badge { display: inline-flex; padding: 4px 9px; border-radius: 999px; background: #eff6ff; color: #1d4ed8; font-weight: 800; font-size: 0.78rem; }
+    .mark-btn { margin-top: 10px; }
+  </style>
+</head>
+<body>
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <a class="logo" href="/index.html"><img src="/assets/images/logo.png" alt="Learners' Point logo"></a>
+    <nav class="side-menu">
+      <a class="active" href="#overview">Overview</a>
+      <a href="teacher-schedule.html">Schedule</a>
+      <a href="teacher-students.html">Students</a>
+      <a href="#tasks">Tasks</a>
+      <a href="#" id="logoutBtn">Logout</a>
+    </nav>
+  </aside>
+
+  <main class="main-panel">
+    <header class="dashboard-hero" id="overview">
+      <div class="dashboard-hero-grid">
+        <div>
+          <div class="page-kicker">Teacher Module</div>
+          <h1 class="page-title" id="teacherName">Teacher Dashboard</h1>
+          <p class="page-copy">Manage daily classes, student follow-ups, academic preparation, and progress tracking from one teaching-focused home screen.</p>
+          <div class="dashboard-toolbar">
+            <a class="btn btn-primary" href="teacher-schedule.html">Open Schedule</a>
+            <a class="btn btn-outline" href="teacher-students.html">Open Students</a>
+          </div>
+        </div>
+        <div class="panel-surface panel-surface--tint">
+          <h3>Teaching Priorities</h3>
+          <p class="dashboard-soft-note">Keep today's class flow, follow-up list, homework board, and test snapshots visible without jumping between screens.</p>
+          <div class="ui-meta">
+            <span class="ui-pill">Live Schedule</span>
+            <span class="ui-pill success">Homework Ready</span>
+            <span class="ui-pill warm">Follow-Ups</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="dashboard-stat-grid">
+      <article class="dashboard-stat-card blue"><p>Today's Classes</p><strong id="classesCount">--</strong></article>
+      <article class="dashboard-stat-card teal"><p>Students in Focus</p><strong id="focusCount">--</strong></article>
+      <article class="dashboard-stat-card cyan"><p>Pending Alerts</p><strong id="alertCount">--</strong></article>
+    </section>
+
+    <section class="highlight-strip" style="margin-top:16px;">
+      <article class="highlight-item">
+        <strong>Teaching Focus</strong>
+        <p class="muted" id="teacherFocusText">Start with your nearest class and review the students who need support.</p>
+      </article>
+      <article class="highlight-item">
+        <strong>Follow-Up Priority</strong>
+        <p class="muted" id="teacherPriorityText">Use the action board to clear pending follow-ups before the day ends.</p>
+      </article>
+      <article class="highlight-item">
+        <strong>Delivery Reminder</strong>
+        <p class="muted">Keep homework, class notes, and doubt coverage aligned with the batch plan.</p>
+      </article>
+    </section>
+
+    <section class="dashboard-section-grid">
+      <article class="panel-surface" id="schedule">
+        <h3>Today's Schedule</h3>
+        <ul id="scheduleList" class="ui-list" style="margin-top:12px;"></ul>
+        <div class="helper-note">Review timing and mode before class so transitions stay smooth.</div>
+      </article>
+      <article class="panel-surface panel-surface--tint">
+        <h3>Teacher Messages</h3>
+        <ul id="messageList" class="ui-list" style="margin-top:12px;"></ul>
+        <div class="helper-note">Messages usually contain academic coordination, notices, or student-related updates.</div>
+      </article>
+    </section>
+
+    <section class="dashboard-section-grid">
+      <article class="panel-surface" id="students">
+        <h3>Students To Monitor</h3>
+        <ul id="studentList" class="ui-list" style="margin-top:12px;"></ul>
+        <div class="helper-note" id="teacherStudentInsight">Students needing more support will show up here.</div>
+      </article>
+      <article class="panel-surface panel-surface--tint" id="tasks">
+        <h3>Action Board</h3>
+        <ul id="alertList" class="ui-list" style="margin-top:12px;"></ul>
+        <button id="markDoneBtn" class="btn btn-primary mark-btn" type="button">Mark Today's Prep Complete</button>
+        <p id="taskStatus" class="muted" style="margin-top:8px;"></p>
+        <div class="helper-note">Complete planning, revision pointers, and follow-up notes before marking prep done.</div>
+      </article>
+    </section>
+
+    <section class="dashboard-section-grid" style="margin-top:16px;">
+      <article class="panel-surface">
+        <h3>Homework Board</h3>
+        <ul id="homeworkList" class="ui-list" style="margin-top:12px;"></ul>
+        <div class="helper-note" id="teacherHomeworkInsight">Recent homework entries help you maintain continuity between classes.</div>
+      </article>
+      <article class="panel-surface">
+        <h3>Recent Test Snapshot</h3>
+        <ul id="testList" class="ui-list" style="margin-top:12px;"></ul>
+        <div class="helper-note" id="teacherTestInsight">Recent class performance appears here for quick review.</div>
+      </article>
+    </section>
+  </main>
+</div>
+
+<script src="/auth-guard.js"></script>
+<script>
+  function getHeaders() {
+    const user = JSON.parse(localStorage.getItem('lp_user') || '{}');
+    return user?.token ? { Authorization: `Bearer ${user.token}` } : {};
+  }
+
+  function renderList(id, items, renderer, emptyText) {
+    const root = document.getElementById(id);
+    if (!items.length) {
+      root.innerHTML = `<li class="muted">${emptyText}</li>`;
+      return;
+    }
+    root.innerHTML = items.map(renderer).join('');
+  }
+
+  async function loadTeacherPortal() {
+    const res = await fetch('/api/portal/teacher/1', { headers: getHeaders() });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Unable to load teacher portal');
+    const teacher = data.teacher || {};
+
+    document.getElementById('teacherName').textContent = `${teacher.name || 'Teacher'} Dashboard`;
+    document.getElementById('classesCount').textContent = String((teacher.schedule || []).length);
+    document.getElementById('focusCount').textContent = String((teacher.students || []).length);
+    document.getElementById('alertCount').textContent = String((teacher.alerts || []).length);
+
+    const scheduleCount = (teacher.schedule || []).length;
+    const studentCount = (teacher.students || []).length;
+    const alertCount = (teacher.alerts || []).length;
+    document.getElementById('teacherFocusText').textContent =
+      scheduleCount
+        ? `You have ${scheduleCount} scheduled class${scheduleCount > 1 ? 'es' : ''} visible today. Review the first batch before starting.`
+        : 'No scheduled classes are visible right now. Use the time for planning and student follow-up.';
+    document.getElementById('teacherPriorityText').textContent =
+      alertCount
+        ? `${alertCount} follow-up item${alertCount > 1 ? 's need' : ' needs'} attention. Clear the most urgent student issues first.`
+        : 'No major alert is visible right now. You can focus on delivery quality and student revision.';
+
+    renderList('scheduleList', teacher.schedule || [], (item) => `
+      <li>
+        <strong>${item.batch}</strong>
+        <p class="muted">${item.day} | ${item.time}</p>
+        <span class="badge">${item.mode}</span>
+      </li>
+    `, 'No schedule loaded.');
+
+    renderList('messageList', teacher.messages || [], (item) => `
+      <li>
+        <strong>${item.title}</strong>
+        <p class="muted">${item.body}</p>
+      </li>
+    `, 'No messages available.');
+
+    renderList('studentList', teacher.students || [], (item) => `
+      <li>
+        <strong>${item.name}</strong>
+        <p class="muted">Class ${item.class} | Attendance ${item.attendance}%</p>
+        <p class="muted">Fee: ${item.feeStatus} | Pending assignments: ${item.assignmentsPending || 0}</p>
+      </li>
+    `, 'No student records available.');
+
+    const students = teacher.students || [];
+    const lowAttendance = students.filter((item) => Number(item.attendance) < 85).length;
+    document.getElementById('teacherStudentInsight').textContent =
+      studentCount
+        ? `${lowAttendance} student${lowAttendance === 1 ? '' : 's'} currently show attendance below 85% in this view.`
+        : 'Students needing more support will show up here.';
+
+    renderList('alertList', teacher.alerts || [], (item) => `
+      <li>
+        <strong>Follow-up</strong>
+        <p class="muted">${item}</p>
+      </li>
+    `, 'No alerts for today.');
+
+    renderList('testList', teacher.tests || [], (item) => `
+      <li>
+        <strong>${item.exam} - ${item.subject}</strong>
+        <p class="muted">Score: ${item.score}/${item.maxMarks}</p>
+      </li>
+    `, 'No recent tests to show.');
+
+    const tests = teacher.tests || [];
+    if (tests.length) {
+      const average = Math.round(tests.reduce((sum, item) => sum + ((Number(item.score) / Number(item.maxMarks || 100)) * 100), 0) / tests.length);
+      document.getElementById('teacherTestInsight').textContent = `The visible test entries average about ${average}%. Use this to decide where revision is needed most.`;
+    }
+
+    renderList('homeworkList', teacher.homework || [], (item) => `
+      <li>
+        <strong>${item.title}</strong>
+        <p class="muted">${item.subject} | Due ${item.dueDate}</p>
+        <p class="muted">${item.note || 'No note'}</p>
+      </li>
+    `, 'No homework entries available.');
+
+    const homeworkCount = (teacher.homework || []).length;
+    document.getElementById('teacherHomeworkInsight').textContent =
+      homeworkCount
+        ? `${homeworkCount} homework item${homeworkCount > 1 ? 's are' : ' is'} currently visible for your batches.`
+        : 'No homework entries are visible right now. New items can be added from the student follow-up page.';
+  }
+
+  document.getElementById('markDoneBtn').addEventListener('click', async () => {
+    try {
+      await fetch('/api/analytics/event', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event: 'teacher_preparation_completed', page: '/dashboards/teacher.html', metadata: { at: Date.now() } })
+      });
+    } catch {}
+    document.getElementById('taskStatus').textContent = 'Preparation marked complete for today.';
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    localStorage.removeItem('lp_user');
+    window.location.href = '../login.html';
+  });
+
+  loadTeacherPortal().catch((err) => {
+    console.error(err);
+    alert('Unable to load teacher dashboard.');
+  });
+</script>
+</body>
+</html>

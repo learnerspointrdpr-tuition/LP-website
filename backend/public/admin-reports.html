@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Reports | Learners' Point</title>
+  <link rel="stylesheet" href="/assets/css/styles.css">
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="sidebar">
+    <a class="logo" href="/index.html"><img src="/assets/images/logo.png" alt="Learners' Point logo"></a>
+    <nav class="side-menu">
+      <a href="/admin-dashboard.html">Overview</a>
+      <a href="/admin-batches.html">Batches</a>
+      <a href="/admin-admissions.html">Admissions</a>
+      <a class="active" href="/admin-reports.html">Reports</a>
+      <a href="#" id="logoutBtn">Logout</a>
+    </nav>
+  </aside>
+
+  <main class="admin-content">
+    <section class="page-intro">
+      <div class="page-kicker">Admin Module</div>
+      <h1 class="page-title">Reports</h1>
+      <p class="page-copy">Review center-wise attendance patterns, recent fee history, and academic performance from one cleaner reporting view.</p>
+    </section>
+
+    <section class="subpage-grid-2">
+      <article class="panel-surface">
+        <h3>Attendance Report</h3>
+        <div class="ui-stack" style="margin-top:12px;">
+          <select class="ui-input" id="centerFilter">
+            <option value="all">All Centers</option>
+            <option value="Rudrapur">Rudrapur</option>
+            <option value="Delhi">Delhi</option>
+          </select>
+          <div class="ui-inline">
+            <input class="ui-input" id="dateFrom" type="date" style="flex:1;min-width:140px;">
+            <input class="ui-input" id="dateTo" type="date" style="flex:1;min-width:140px;">
+          </div>
+          <button class="btn btn-outline" id="loadAttendanceBtn" type="button">Load Attendance</button>
+        </div>
+        <ul id="attendanceList" class="ui-list" style="margin-top:12px;"></ul>
+      </article>
+
+      <article class="panel-surface panel-surface--tint">
+        <h3>Fee History</h3>
+        <ul id="feeHistoryList" class="ui-list" style="margin-top:12px;"></ul>
+      </article>
+    </section>
+
+    <section class="panel-surface">
+      <h3>Recent Test Results</h3>
+      <ul id="testList" class="ui-list" style="margin-top:12px;"></ul>
+    </section>
+  </main>
+</div>
+
+<script src="/auth-guard.js"></script>
+<script>
+  function headers() {
+    const user = JSON.parse(localStorage.getItem('lp_user') || '{}');
+    return { 'Content-Type': 'application/json', ...(user?.token ? { Authorization: `Bearer ${user.token}` } : {}) };
+  }
+
+  function activeCenter() {
+    return document.getElementById('centerFilter').value || 'all';
+  }
+
+  async function loadAttendance() {
+    const params = new URLSearchParams({
+      center: activeCenter(),
+      dateFrom: document.getElementById('dateFrom').value || '',
+      dateTo: document.getElementById('dateTo').value || ''
+    });
+    const res = await fetch(`/api/admin/attendance-report?${params.toString()}`, { headers: headers() });
+    const data = await res.json();
+    const list = data.report || [];
+    document.getElementById('attendanceList').innerHTML = list.map((item) => `
+      <li>
+        <strong>${item.studentName}</strong>
+        <p class="muted">${item.date} | Class ${item.class} | ${item.center}</p>
+        <p class="muted">${item.present ? 'Present' : 'Absent'}</p>
+      </li>
+    `).join('') || '<li class="muted">No attendance records found.</li>';
+  }
+
+  async function loadFeeHistory() {
+    const res = await fetch(`/api/admin/fee-history?center=${encodeURIComponent(activeCenter())}`, { headers: headers() });
+    const data = await res.json();
+    const list = data.history || [];
+    document.getElementById('feeHistoryList').innerHTML = list.map((item) => `
+      <li>
+        <strong>${item.studentName}</strong>
+        <p class="muted">INR ${item.amount} | ${item.mode} | ${item.date}</p>
+        <p class="muted">${item.note || 'No note'}</p>
+      </li>
+    `).join('') || '<li class="muted">No fee records found.</li>';
+  }
+
+  async function loadTests() {
+    const res = await fetch(`/api/admin/tests?center=${encodeURIComponent(activeCenter())}`, { headers: headers() });
+    const data = await res.json();
+    const list = data.tests || [];
+    document.getElementById('testList').innerHTML = list.map((item) => `
+      <li>
+        <strong>${item.exam} - ${item.subject}</strong>
+        <p class="muted">${item.studentId} | ${item.score}/${item.maxMarks}</p>
+      </li>
+    `).join('') || '<li class="muted">No test results found.</li>';
+  }
+
+  async function loadAll() {
+    await Promise.all([loadAttendance(), loadFeeHistory(), loadTests()]);
+  }
+
+  document.getElementById('centerFilter').addEventListener('change', () => loadAll().catch((e) => alert(e.message)));
+  document.getElementById('loadAttendanceBtn').addEventListener('click', () => loadAttendance().catch((e) => alert(e.message)));
+  document.getElementById('logoutBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    localStorage.removeItem('lp_user');
+    window.location.href = '/login.html';
+  });
+
+  loadAll().catch((err) => alert(err.message));
+</script>
+</body>
+</html>

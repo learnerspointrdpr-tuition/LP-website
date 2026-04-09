@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Tests | Learners' Point</title>
+  <link rel="stylesheet" href="/assets/css/styles.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <a class="logo" href="/index.html"><img src="/assets/images/logo.png" alt="Learners' Point logo"></a>
+    <nav class="side-menu">
+      <a href="student.html">Overview</a>
+      <a href="student-schedule.html">Schedule</a>
+      <a class="active" href="student-tests.html">Tests</a>
+      <a href="#" id="logoutBtn">Logout</a>
+    </nav>
+  </aside>
+  <main class="main-panel">
+    <header class="page-intro">
+      <div class="page-kicker">Student Module</div>
+      <h1 class="page-title">Student Test Results</h1>
+      <p class="page-copy">Review marks, keep an eye on progress, and stay clear on upcoming homework from one study-ready screen.</p>
+    </header>
+    <section class="grid grid-2" style="padding:0;">
+      <article class="panel-surface">
+        <h3>Recent Tests</h3>
+        <ul id="testList" class="ui-list" style="margin-top:12px;"></ul>
+      </article>
+      <article class="panel-surface panel-surface--tint">
+        <h3>Homework</h3>
+        <ul id="homeworkList" class="ui-list" style="margin-top:12px;"></ul>
+      </article>
+    </section>
+  </main>
+</div>
+<script src="/auth-guard.js"></script>
+<script>
+  function getHeaders() {
+    const user = JSON.parse(localStorage.getItem('lp_user') || '{}');
+    return user?.token ? { Authorization: `Bearer ${user.token}` } : {};
+  }
+  async function loadTests() {
+    const res = await fetch('/api/portal/student/1', { headers: getHeaders() });
+    const data = await res.json();
+    const student = data.student || {};
+    document.getElementById('testList').innerHTML = (student.tests || []).map((item) => `
+      <li>
+        <strong>${item.exam} - ${item.subject}</strong>
+        <p class="muted">Score ${item.score}/${item.maxMarks}</p>
+      </li>
+    `).join('') || '<li class="muted">No tests available.</li>';
+    document.getElementById('homeworkList').innerHTML = (student.homework || []).map((item) => `
+      <li>
+        <strong>${item.title}</strong>
+        <p class="muted">${item.subject} | Due ${item.dueDate}</p>
+        <p class="muted">${item.note || 'No note'}</p>
+      </li>
+    `).join('') || '<li class="muted">No homework available.</li>';
+  }
+  document.getElementById('logoutBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    localStorage.removeItem('lp_user');
+    window.location.href = '../login.html';
+  });
+  loadTests().catch((err) => alert(err.message));
+</script>
+</body>
+</html>

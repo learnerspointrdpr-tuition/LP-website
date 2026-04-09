@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Learners' Point</title>
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <style>
+    .login-shell {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: linear-gradient(-45deg, #0f172a, #1e293b, #1e3a8a, #0b1027);
+      background-size: 300% 300%;
+      animation: bgShift 14s ease infinite;
+    }
+    @keyframes bgShift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%}}
+    .login-card {
+      width: min(560px, 95vw);
+      background: rgba(255,255,255,0.97);
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, .35);
+      padding: 28px;
+    }
+    .role-tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:18px 0; }
+    .role-tab { border:1px solid #d1d5db; background:#fff; border-radius:12px; padding:10px; font-weight:700; color:#1e3a8a; cursor:pointer; transition:.2s ease; }
+    .role-tab.active, .role-tab:hover { background:linear-gradient(120deg,#ff8c42,#facc15); color:#fff; border-color:transparent; }
+    .role-tab.admin-hidden { display:none; }
+    .role-tab.admin-hidden.revealed { display:block; }
+    .login-grid { display:grid; gap:12px; }
+    .login-input { border:1px solid #d1d5db; border-radius:12px; padding:12px; font:inherit; }
+    .small-note { color:#4b5563; font-size:.92rem; }
+    .status { margin-top:12px; min-height: 1.2rem; }
+    .secret-access-wrap { margin-top: 14px; text-align:center; }
+    .secret-access-point {
+      display:inline-block;
+      color: rgba(100,116,139,0.45);
+      font-size: .82rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      cursor: default;
+      user-select: none;
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+    .secret-access-point:hover,
+    .secret-access-point:focus-visible,
+    .secret-access-point.revealed {
+      color: #1e3a8a;
+      background: rgba(59,130,246,0.08);
+      outline: none;
+    }
+  </style>
+</head>
+<body>
+  <section class="login-shell">
+    <div class="login-card">
+      <img src="/assets/images/logo.png" alt="Learners' Point logo" style="height:64px;margin:0 auto 10px;display:block;">
+      <h1 style="text-align:center;color:#111;font-size:1.7rem;">Secure Sign In</h1>
+      <p class="small-note" style="text-align:center;">Backend authentication only (demo mode removed).</p>
+
+      <div class="role-tabs" id="roleTabs">
+        <button class="role-tab admin-hidden" data-role="admin" id="adminRoleTab">Admin</button>
+        <button class="role-tab active" data-role="teacher">Teacher</button>
+        <button class="role-tab" data-role="student">Student</button>
+        <button class="role-tab" data-role="parent">Parent</button>
+      </div>
+
+      <form id="loginForm" class="login-grid">
+        <input class="login-input" id="email" type="email" placeholder="Email" required>
+        <input class="login-input" id="password" type="password" placeholder="Password" required>
+        <button class="btn btn-primary" type="submit">Login</button>
+      </form>
+
+      <p class="small-note" style="margin-top:10px;">Tip: ensure backend route <code>/api/auth/login</code> is running.</p>
+      <div class="secret-access-wrap">
+        <span id="secretAccessPoint" class="secret-access-point" tabindex="0">Learners' Point</span>
+      </div>
+      <p id="statusMsg" class="small-note status"></p>
+    </div>
+  </section>
+
+  <script>
+    const roleTabs = document.querySelectorAll('.role-tab');
+    const adminRoleTab = document.getElementById('adminRoleTab');
+    const secretAccessPoint = document.getElementById('secretAccessPoint');
+    const statusMsg = document.getElementById('statusMsg');
+    const form = document.getElementById('loginForm');
+    let activeRole = 'teacher';
+    let adminRevealTimeout = null;
+    let secretTapCount = 0;
+    let secretTapResetTimer = null;
+
+    const dashboardMap = {
+      admin: 'admin-dashboard.html',
+      teacher: 'dashboards/teacher.html',
+      student: 'dashboards/student.html',
+      parent: 'dashboards/parent.html'
+    };
+
+    function setRole(role) {
+      activeRole = role;
+      roleTabs.forEach(btn => btn.classList.toggle('active', btn.dataset.role === role));
+    }
+
+    function revealAdminTab(persist = false) {
+      adminRoleTab.classList.add('revealed');
+      secretAccessPoint.classList.add('revealed');
+      if (!persist) {
+        clearTimeout(adminRevealTimeout);
+        adminRevealTimeout = setTimeout(() => {
+          if (activeRole !== 'admin') {
+            adminRoleTab.classList.remove('revealed');
+            secretAccessPoint.classList.remove('revealed');
+          }
+        }, 2500);
+      }
+    }
+
+    function handleSecretTap() {
+      secretTapCount += 1;
+      clearTimeout(secretTapResetTimer);
+      secretTapResetTimer = setTimeout(() => {
+        secretTapCount = 0;
+      }, 2500);
+
+      if (secretTapCount >= 5) {
+        revealAdminTab(true);
+        secretTapCount = 0;
+      }
+    }
+
+    function saveSession(user) {
+      localStorage.setItem('lp_user', JSON.stringify({
+        ...user,
+        loginAt: Date.now(),
+        expiresAt: Date.now() + 30 * 60 * 1000
+      }));
+    }
+
+    async function backendLogin(payload) {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || 'Backend login failed');
+      }
+      return res.json();
+    }
+
+    roleTabs.forEach(btn => btn.addEventListener('click', () => setRole(btn.dataset.role)));
+    secretAccessPoint.addEventListener('click', handleSecretTap);
+    secretAccessPoint.addEventListener('touchstart', handleSecretTap, { passive: true });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      statusMsg.textContent = 'Signing in...';
+
+      const payload = {
+        email: document.getElementById('email').value.trim(),
+        password: document.getElementById('password').value,
+        role: activeRole
+      };
+
+      try {
+        const data = await backendLogin(payload);
+        saveSession({ name: data.user?.name || 'User', role: data.user?.role || activeRole, token: data.token, demo: false });
+        statusMsg.textContent = 'Login successful. Redirecting...';
+        window.location.href = dashboardMap[data.user?.role || activeRole] || 'index.html';
+      } catch (err) {
+        statusMsg.textContent = `Login failed: ${err.message}`;
+      }
+    });
+  </script>
+</body>
+</html>

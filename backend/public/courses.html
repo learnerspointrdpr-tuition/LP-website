@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Batches | Learners' Point</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="lp-homepage">
+  <header class="navbar lp-navbar">
+    <div class="container nav-inner">
+      <a class="logo lp-brand" href="index.html" aria-label="Learners' Point home">
+        <img src="assets/images/logo.png" alt="Learners' Point logo">
+        <div>
+          <strong>LEARNERS' POINT</strong>
+          <span>Learn to Excel</span>
+        </div>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a class="active" href="courses.html">Batches</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="testimonials.html">Testimonials</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="payments.html">Payments</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <section class="lp-page-hero">
+      <div class="container lp-page-hero-inner">
+        <p class="lp-kicker">Programs and batches</p>
+        <h1>Choose the right batch with flexible timings and limited group size.</h1>
+        <p>Morning and evening batches are available with both online and offline coaching, supported by advanced technology for smarter learning.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="grid grid-3">
+          <article class="card lp-program-card">
+            <span class="lp-program-tag">Primary</span>
+            <h3>Up to Class 5</h3>
+            <p class="muted">All subjects taught with strong basics, regular practice, and personal attention.</p>
+            <ul class="lp-bullet-list">
+              <li>All subjects covered</li>
+              <li>Worksheet and revision routine</li>
+              <li>Confidence-building teaching style</li>
+            </ul>
+            <button class="btn btn-primary action-trigger" data-action="enroll_primary">Enroll Now</button>
+          </article>
+          <article class="card lp-program-card lp-program-card-featured">
+            <span class="lp-program-tag">School</span>
+            <h3>Classes 6 to 10</h3>
+            <p class="muted">Mathematics and Science coaching with regular tests, doubt sessions, and focused practice.</p>
+            <ul class="lp-bullet-list">
+              <li>Chapter-wise revision planning</li>
+              <li>Regular assessments and follow-up</li>
+              <li>Exam preparation with mentor guidance</li>
+            </ul>
+            <button class="btn btn-primary action-trigger" data-action="register_school">Register</button>
+          </article>
+          <article class="card lp-program-card">
+            <span class="lp-program-tag">Commerce</span>
+            <h3>Class 11 and 12 Commerce</h3>
+            <p class="muted">Commerce support for Accounts, Business Studies, and Economics with concept-first teaching.</p>
+            <ul class="lp-bullet-list">
+              <li>Accounts, BST, and Economics</li>
+              <li>Regular evaluation</li>
+              <li>Support for weak areas and pace improvement</li>
+            </ul>
+            <button class="btn btn-primary action-trigger" data-action="book_commerce_slot">Book a Slot</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section lp-batch-board-wrap">
+      <div class="container lp-two-col">
+        <article class="card">
+          <div class="lp-section-head left">
+            <p class="lp-kicker">Upcoming</p>
+            <h2>Start with a free demo class and simple admission process</h2>
+          </div>
+          <table class="simple-table">
+            <tr><th>Program</th><th>Starts</th><th>Mode</th><th></th></tr>
+            <tr><td>Primary Foundation</td><td>18 Apr 2026</td><td>Offline</td><td><button class="btn btn-outline action-trigger" data-action="rsvp_primary">RSVP</button></td></tr>
+            <tr><td>Class 6 to 8 Foundation</td><td>25 Apr 2026</td><td>Hybrid</td><td><button class="btn btn-outline action-trigger" data-action="register_middle">Register</button></td></tr>
+            <tr><td>Commerce Booster</td><td>03 May 2026</td><td>Offline</td><td><button class="btn btn-outline action-trigger" data-action="enroll_commerce">Enroll</button></td></tr>
+          </table>
+        </article>
+
+        <article class="card">
+          <div class="lp-section-head left">
+            <p class="lp-kicker">Ongoing</p>
+            <h2>See how batch timing works</h2>
+          </div>
+          <table class="simple-table">
+            <tr><th>Program</th><th>Timing</th><th>Status</th></tr>
+            <tr><td>Primary Support</td><td>Morning and Evening</td><td>Flexible</td></tr>
+            <tr><td>Class 6 to 10 Maths/Science</td><td>Morning and Evening</td><td>Flexible</td></tr>
+            <tr><td>Commerce 11 and 12</td><td>Based on subject and batch</td><td>Flexible</td></tr>
+          </table>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container card">
+        <div class="lp-section-head left">
+          <p class="lp-kicker">Live batch board</p>
+          <h2>Latest CMS-powered batch updates</h2>
+          <p class="muted">Batch allotment is based on class and seat availability, with limited students per batch for better personal attention.</p>
+        </div>
+        <div id="liveBatches" class="grid grid-3"></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container card lp-banner-card">
+        <div>
+          <p class="lp-kicker">Need help choosing?</p>
+          <h2>Fees are shared privately during counselling so families can choose the right batch with clarity.</h2>
+        </div>
+        <a class="btn btn-primary" href="contact.html">Talk to Our Team</a>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="actionModal" class="card" style="max-width:560px;width:92vw;">
+    <h3 id="actionTitle">Complete Action</h3>
+    <p class="muted">Fill in your details and we will connect with you.</p>
+    <form id="actionForm" class="contact-form-v2">
+      <input id="actionType" type="hidden" required>
+      <input id="actionName" required placeholder="Student Name">
+      <input id="actionPhone" required type="tel" placeholder="Phone Number">
+      <input id="actionEmail" required type="email" placeholder="Email Address">
+      <input id="actionClass" required placeholder="Class / Program">
+      <textarea id="actionNotes" placeholder="Notes"></textarea>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary" type="submit">Submit</button>
+        <button class="btn btn-outline" type="button" data-close-modal>Cancel</button>
+      </div>
+      <p id="actionMsg" class="muted"></p>
+    </form>
+  </dialog>
+
+  <footer class="about-footer-v2">
+    <div class="container footer-grid-v2">
+      <div>
+        <h3>LEARNERS' POINT</h3>
+        <p>Online and offline coaching with advanced technology and personalised attention for every learner.</p>
+        <p>Uttarakhand: +91 8449608063</p>
+        <p>Delhi: +91 98960 52711</p>
+        <p>Email: learnerspointrdpr@gmail.com</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <a href="index.html">Home</a>
+        <a href="about.html">About Us</a>
+        <a href="testimonials.html">Testimonials</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div>
+        <h4>Admissions</h4>
+        <a class="btn btn-outline" href="https://wa.me/918449608063" target="_blank" rel="noopener">Chat on WhatsApp</a>
+        <a href="https://www.youtube.com/@Shivali_KhannaLP" target="_blank" rel="noopener">YouTube Channel</a>
+      </div>
+    </div>
+    <div class="container footer-copy-v2">Copyright 2026 Learners' Point. All rights reserved.</div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    LPApp.initActionButtons();
+    (async function () {
+      try {
+        const res = await fetch('/api/batches');
+        const data = await res.json();
+        const batches = data.batches || [];
+        const live = document.getElementById('liveBatches');
+        if (!live) return;
+        live.innerHTML = batches.map((b) => `
+          <article class="card">
+            <h3>${b.program}</h3>
+            <p class="muted">Type: ${b.type}</p>
+            <p class="muted">Starts: ${b.starts}</p>
+            <p class="muted">Mode: ${b.mode || '-'}</p>
+          </article>
+        `).join('');
+      } catch {}
+    })();
+  </script>
+</body>
+</html>

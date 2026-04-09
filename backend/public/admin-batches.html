@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Batches | Learners' Point</title>
+  <link rel="stylesheet" href="/assets/css/styles.css">
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="sidebar">
+    <a class="logo" href="/index.html"><img src="/assets/images/logo.png" alt="Learners' Point logo"></a>
+    <nav class="side-menu">
+      <a href="/admin-dashboard.html">Overview</a>
+      <a class="active" href="/admin-batches.html">Batches</a>
+      <a href="/admin-admissions.html">Admissions</a>
+      <a href="/admin-reports.html">Reports</a>
+      <a href="#" id="logoutBtn">Logout</a>
+    </nav>
+  </aside>
+
+  <main class="admin-content">
+    <section class="page-intro">
+      <div class="page-kicker">Admin Module</div>
+      <h1 class="page-title">Batch Management</h1>
+      <p class="page-copy">Create, organize, and review batches across both centers with clearer timing, mode, and faculty details.</p>
+    </section>
+
+    <section class="subpage-grid-2">
+      <article class="panel-surface">
+        <h3>Create Batch</h3>
+        <div class="ui-stack" style="margin-top:12px;">
+          <input class="ui-input" id="program" placeholder="Program / Batch Name">
+          <div class="ui-inline">
+            <select class="ui-input" id="type" style="flex:1;min-width:140px;"><option>upcoming</option><option>ongoing</option></select>
+            <select class="ui-input" id="center" style="flex:1;min-width:140px;"><option>Rudrapur</option><option>Delhi</option></select>
+          </div>
+          <div class="ui-inline">
+            <input class="ui-input" id="starts" type="date" style="flex:1;min-width:140px;">
+            <input class="ui-input" id="timing" placeholder="Timing" style="flex:1;min-width:140px;">
+          </div>
+          <div class="ui-inline">
+            <input class="ui-input" id="mode" placeholder="Mode" style="flex:1;min-width:140px;">
+            <input class="ui-input" id="seats" type="number" min="0" placeholder="Seats" style="flex:1;min-width:140px;">
+          </div>
+          <input class="ui-input" id="teacher" placeholder="Teacher Name">
+          <button class="btn btn-primary" id="saveBatchBtn" type="button">Save Batch</button>
+          <p id="batchStatus" class="muted"></p>
+        </div>
+      </article>
+
+      <article class="panel-surface panel-surface--tint">
+        <h3>Filter</h3>
+        <div class="ui-stack" style="margin-top:12px;">
+          <select class="ui-input" id="centerFilter">
+            <option value="all">All Centers</option>
+            <option value="Rudrapur">Rudrapur</option>
+            <option value="Delhi">Delhi</option>
+          </select>
+          <div class="ui-meta">
+            <span class="ui-pill">Center Wise</span>
+            <span class="ui-pill warm">Online + Offline</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel-surface">
+      <h3>Current Batches</h3>
+      <ul id="batchList" class="ui-list" style="margin-top:12px;"></ul>
+    </section>
+  </main>
+</div>
+
+<script src="/auth-guard.js"></script>
+<script>
+  function headers() {
+    const user = JSON.parse(localStorage.getItem('lp_user') || '{}');
+    return { 'Content-Type': 'application/json', ...(user?.token ? { Authorization: `Bearer ${user.token}` } : {}) };
+  }
+
+  function activeCenter() {
+    return document.getElementById('centerFilter').value || 'all';
+  }
+
+  async function loadBatches() {
+    const res = await fetch(`/api/admin/batches?center=${encodeURIComponent(activeCenter())}`, { headers: headers() });
+    const data = await res.json();
+    const list = document.getElementById('batchList');
+    const batches = data.batches || [];
+    list.innerHTML = batches.map((batch) => `
+      <li>
+        <strong>${batch.program}</strong>
+        <p class="muted">${batch.center || 'Unassigned'} | ${batch.type} | ${batch.mode || '-'}</p>
+        <p class="muted">${batch.timing || '-'} | Starts ${batch.starts} | Seats ${batch.seats || 0}</p>
+        <p class="muted">Teacher: ${batch.teacher || 'Not assigned'}</p>
+        <button class="btn btn-outline" type="button" data-delete-batch="${batch.id}">Delete</button>
+      </li>
+    `).join('') || '<li class="muted">No batches yet.</li>';
+  }
+
+  async function saveBatch() {
+    const payload = {
+      program: document.getElementById('program').value.trim(),
+      type: document.getElementById('type').value,
+      center: document.getElementById('center').value,
+      starts: document.getElementById('starts').value,
+      timing: document.getElementById('timing').value.trim(),
+      mode: document.getElementById('mode').value.trim(),
+      seats: Number(document.getElementById('seats').value || 0),
+      teacher: document.getElementById('teacher').value.trim()
+    };
+    const status = document.getElementById('batchStatus');
+    status.textContent = 'Saving...';
+    const res = await fetch('/api/admin/batches', { method: 'POST', headers: headers(), body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Unable to save batch');
+    status.textContent = 'Batch saved.';
+    document.getElementById('program').value = '';
+    document.getElementById('starts').value = '';
+    document.getElementById('timing').value = '';
+    document.getElementById('mode').value = '';
+    document.getElementById('seats').value = '';
+    document.getElementById('teacher').value = '';
+    await loadBatches();
+  }
+
+  async function deleteBatch(id) {
+    const res = await fetch(`/api/admin/batches/${id}`, { method: 'DELETE', headers: headers() });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Unable to delete batch');
+    await loadBatches();
+  }
+
+  document.getElementById('saveBatchBtn').addEventListener('click', () => saveBatch().catch((e) => {
+    document.getElementById('batchStatus').textContent = e.message;
+  }));
+  document.getElementById('centerFilter').addEventListener('change', () => loadBatches().catch((e) => alert(e.message)));
+  document.getElementById('logoutBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    localStorage.removeItem('lp_user');
+    window.location.href = '/login.html';
+  });
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-delete-batch]');
+    if (!btn) return;
+    deleteBatch(btn.getAttribute('data-delete-batch')).catch((err) => alert(err.message));
+  });
+
+  loadBatches().catch((err) => alert(err.message));
+</script>
+</body>
+</html>

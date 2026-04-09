@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Batch CMS | Learners' Point</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="about-page-v2">
+<header class="navbar about-nav"><div class="container nav-inner"><a class="logo" href="index.html"><img src="assets/images/logo.png" alt="Learners' Point logo"></a><ul class="nav-links"><li><a href="index.html">Home</a></li><li><a href="courses.html">Batches</a></li><li><a class="active" href="batch-cms.html">Batch CMS</a></li><li><a href="owner-admin.html">Owner Panel</a></li></ul></div></header>
+
+<section class="about-hero-v2 patterned-hero"><div class="container"><h1>Batch Management CMS</h1><p>Create, edit and remove batches without touching HTML.</p></div></section>
+
+<section class="section"><div class="container card"><h3>Owner Access Key</h3><input id="ownerKey" class="login-input" type="password" placeholder="OWNER_EXPORT_KEY"><p id="cmsMsg" class="muted"></p></div></section>
+
+<section class="section patterned-about"><div class="container card"><h3>Add Batch</h3><form id="batchForm" class="contact-form-v2"><input id="program" required placeholder="Program"><select id="type"><option value="upcoming">upcoming</option><option value="ongoing">ongoing</option></select><input id="starts" required type="date"><input id="mode" placeholder="Mode (Offline/Online/Hybrid)"><input id="seats" type="number" min="0" placeholder="Seats"><button class="btn btn-primary" type="submit">Save Batch</button></form></div></section>
+
+<section class="section patterned-about"><div class="container card"><h3>Existing Batches</h3><div style="overflow:auto;"><table class="simple-table"><thead><tr><th>Program</th><th>Type</th><th>Starts</th><th>Mode</th><th>Seats</th><th>Delete</th></tr></thead><tbody id="batchRows"></tbody></table></div></div></section>
+
+<script>
+  const ownerKey = document.getElementById('ownerKey');
+  const cmsMsg = document.getElementById('cmsMsg');
+  const rows = document.getElementById('batchRows');
+
+  async function loadBatches() {
+    const res = await fetch('/api/batches');
+    const data = await res.json();
+    rows.innerHTML = (data.batches || []).map(b => `<tr><td>${b.program}</td><td>${b.type}</td><td>${b.starts}</td><td>${b.mode || '-'}</td><td>${b.seats || 0}</td><td><button class="btn btn-outline del" data-id="${b.id}">Delete</button></td></tr>`).join('');
+  }
+
+  document.getElementById('batchForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const key = ownerKey.value.trim();
+    if (!key) return (cmsMsg.textContent='Enter owner key first');
+    const payload = {
+      program: document.getElementById('program').value.trim(),
+      type: document.getElementById('type').value,
+      starts: document.getElementById('starts').value,
+      mode: document.getElementById('mode').value.trim(),
+      seats: Number(document.getElementById('seats').value || 0)
+    };
+    const res = await fetch(`/api/batches?key=${encodeURIComponent(key)}`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (!res.ok) return (cmsMsg.textContent=data.error || 'Failed');
+    cmsMsg.textContent = 'Batch saved.';
+    e.target.reset();
+    loadBatches();
+  });
+
+  rows.addEventListener('click', async (e) => {
+    const btn = e.target.closest('.del');
+    if (!btn) return;
+    const key = ownerKey.value.trim();
+    if (!key) return (cmsMsg.textContent='Enter owner key first');
+    if (!confirm('Delete this batch?')) return;
+    const res = await fetch(`/api/batches/${encodeURIComponent(btn.dataset.id)}?key=${encodeURIComponent(key)}`, { method:'DELETE' });
+    const data = await res.json();
+    if (!res.ok) return (cmsMsg.textContent=data.error || 'Failed');
+    cmsMsg.textContent = 'Batch deleted.';
+    loadBatches();
+  });
+
+  loadBatches();
+</script>
+</body>
+</html>

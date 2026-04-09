@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Students | Learners' Point</title>
+  <link rel="stylesheet" href="/assets/css/styles.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <a class="logo" href="/index.html"><img src="/assets/images/logo.png" alt="Learners' Point logo"></a>
+    <nav class="side-menu">
+      <a href="teacher.html">Overview</a>
+      <a href="teacher-schedule.html">Schedule</a>
+      <a class="active" href="teacher-students.html">Students</a>
+      <a href="#" id="logoutBtn">Logout</a>
+    </nav>
+  </aside>
+  <main class="main-panel">
+    <header class="page-intro">
+      <div class="page-kicker">Teacher Module</div>
+      <h1 class="page-title">Student Follow-Up</h1>
+      <p class="page-copy">Monitor attention-needed students, add homework, and record test marks from one focused teaching workspace.</p>
+    </header>
+    <section class="highlight-strip" style="margin-bottom:16px;">
+      <article class="highlight-item">
+        <strong>Support View</strong>
+        <p class="muted" id="teacherFollowupText">Use this area to identify which students need extra attention first.</p>
+      </article>
+      <article class="highlight-item">
+        <strong>Academic Action</strong>
+        <p class="muted">Add homework and save marks here so your class follow-up stays current.</p>
+      </article>
+      <article class="highlight-item">
+        <strong>Best Practice</strong>
+        <p class="muted">Keep notes short and clear so students know exactly what to complete.</p>
+      </article>
+    </section>
+    <section class="grid grid-2" style="padding:0;">
+      <article class="panel-surface">
+        <h3>Students To Monitor</h3>
+        <ul id="studentList" class="ui-list" style="margin-top:12px;"></ul>
+        <div class="helper-note" id="teacherMonitorInsight">Students with lower attendance or pending assignments deserve early follow-up.</div>
+      </article>
+      <article class="panel-surface panel-surface--tint">
+        <h3>Add Homework / Marks</h3>
+        <div class="ui-stack" style="margin-top:12px;">
+          <select class="ui-input" id="studentId"></select>
+          <input class="ui-input" id="homeworkTitle" placeholder="Homework title">
+          <div class="ui-inline">
+            <input class="ui-input" id="homeworkSubject" placeholder="Subject" style="flex:1;min-width:140px;">
+            <input class="ui-input" id="homeworkDueDate" type="date" style="flex:1;min-width:140px;">
+          </div>
+          <textarea class="ui-input" id="homeworkNote" rows="2" placeholder="Homework note"></textarea>
+          <button class="btn btn-primary" id="saveHomeworkBtn" type="button">Save Homework</button>
+          <hr class="ui-divider">
+          <input class="ui-input" id="testExam" placeholder="Exam Name">
+          <div class="ui-inline">
+            <input class="ui-input" id="testSubject" placeholder="Subject" style="flex:1;min-width:140px;">
+            <input class="ui-input" id="testScore" type="number" min="0" placeholder="Score" style="flex:1;min-width:140px;">
+          </div>
+          <button class="btn btn-outline" id="saveTeacherTestBtn" type="button">Save Test Marks</button>
+          <p id="teacherActionStatus" class="muted"></p>
+        </div>
+      </article>
+    </section>
+  </main>
+</div>
+<script src="/auth-guard.js"></script>
+<script>
+  function getHeaders() {
+    const user = JSON.parse(localStorage.getItem('lp_user') || '{}');
+    return user?.token ? { Authorization: `Bearer ${user.token}` } : {};
+  }
+  async function loadStudents() {
+    const res = await fetch('/api/portal/teacher/1', { headers: getHeaders() });
+    const data = await res.json();
+    const teacher = data.teacher || {};
+    const students = teacher.students || [];
+    document.getElementById('studentId').innerHTML = students.map((item) => `<option value="${item.id}">${item.name} - Class ${item.class}</option>`).join('');
+    const lowAttendance = students.filter((item) => Number(item.attendance) < 85).length;
+    document.getElementById('teacherFollowupText').textContent =
+      students.length
+        ? `There ${students.length === 1 ? 'is 1 student' : `are ${students.length} students`} in this follow-up list right now.`
+        : 'No student follow-up items are visible right now.';
+    document.getElementById('teacherMonitorInsight').textContent =
+      students.length
+        ? `${lowAttendance} student${lowAttendance === 1 ? '' : 's'} currently show attendance below 85% in this list.`
+        : 'Students with lower attendance or pending assignments deserve early follow-up.';
+    document.getElementById('studentList').innerHTML = (teacher.students || []).map((item) => `
+      <li>
+        <strong>${item.name}</strong>
+        <p class="muted">Class ${item.class} | Attendance ${item.attendance}%</p>
+        <p class="muted">Fee: ${item.feeStatus} | Pending assignments: ${item.assignmentsPending || 0}</p>
+      </li>
+    `).join('') || '<li class="muted">No students available.</li>';
+  }
+  async function saveHomework() {
+    const payload = {
+      studentId: document.getElementById('studentId').value,
+      title: document.getElementById('homeworkTitle').value.trim(),
+      subject: document.getElementById('homeworkSubject').value.trim(),
+      dueDate: document.getElementById('homeworkDueDate').value,
+      note: document.getElementById('homeworkNote').value.trim()
+    };
+    const status = document.getElementById('teacherActionStatus');
+    const res = await fetch('/api/teacher/homework', { method:'POST', headers:{ 'Content-Type':'application/json', ...getHeaders() }, body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Unable to save homework');
+    status.textContent = 'Homework saved.';
+  }
+  async function saveTeacherTest() {
+    const payload = {
+      studentId: document.getElementById('studentId').value,
+      exam: document.getElementById('testExam').value.trim(),
+      subject: document.getElementById('testSubject').value.trim(),
+      score: Number(document.getElementById('testScore').value || 0),
+      maxMarks: 100
+    };
+    const status = document.getElementById('teacherActionStatus');
+    const res = await fetch('/api/teacher/tests', { method:'POST', headers:{ 'Content-Type':'application/json', ...getHeaders() }, body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Unable to save test marks');
+    status.textContent = 'Test marks saved.';
+  }
+  document.getElementById('logoutBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    localStorage.removeItem('lp_user');
+    window.location.href = '../login.html';
+  });
+  document.getElementById('saveHomeworkBtn').addEventListener('click', () => saveHomework().catch((e) => {
+    document.getElementById('teacherActionStatus').textContent = e.message;
+  }));
+  document.getElementById('saveTeacherTestBtn').addEventListener('click', () => saveTeacherTest().catch((e) => {
+    document.getElementById('teacherActionStatus').textContent = e.message;
+  }));
+  loadStudents().catch((err) => alert(err.message));
+</script>
+</body>
+</html>

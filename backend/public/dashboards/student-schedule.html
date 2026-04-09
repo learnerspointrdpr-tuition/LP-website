@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Schedule | Learners' Point</title>
+  <link rel="stylesheet" href="/assets/css/styles.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <a class="logo" href="/index.html"><img src="/assets/images/logo.png" alt="Learners' Point logo"></a>
+    <nav class="side-menu">
+      <a href="student.html">Overview</a>
+      <a class="active" href="student-schedule.html">Schedule</a>
+      <a href="student-tests.html">Tests</a>
+      <a href="#" id="logoutBtn">Logout</a>
+    </nav>
+  </aside>
+  <main class="main-panel">
+    <header class="page-intro">
+      <div class="page-kicker">Student Module</div>
+      <h1 class="page-title">Student Schedule</h1>
+      <p class="page-copy">Keep your weekly routine easy to follow with a cleaner, distraction-free class timetable.</p>
+    </header>
+    <section class="section" style="padding:0;">
+      <article class="panel-surface">
+        <h3>Class Schedule</h3>
+        <ul id="scheduleList" class="ui-list" style="margin-top:12px;"></ul>
+      </article>
+    </section>
+  </main>
+</div>
+<script src="/auth-guard.js"></script>
+<script>
+  function getHeaders() {
+    const user = JSON.parse(localStorage.getItem('lp_user') || '{}');
+    return user?.token ? { Authorization: `Bearer ${user.token}` } : {};
+  }
+  async function loadSchedule() {
+    const res = await fetch('/api/portal/student/1', { headers: getHeaders() });
+    const data = await res.json();
+    const student = data.student || {};
+    document.getElementById('scheduleList').innerHTML = (student.schedule || []).map((item) => `
+      <li>
+        <strong>${item.batch}</strong>
+        <p class="muted">${item.day} | ${item.time}</p>
+        <p class="muted">${item.mode}</p>
+      </li>
+    `).join('') || '<li class="muted">No schedule available.</li>';
+  }
+  document.getElementById('logoutBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    localStorage.removeItem('lp_user');
+    window.location.href = '../login.html';
+  });
+  loadSchedule().catch((err) => alert(err.message));
+</script>
+</body>
+</html>

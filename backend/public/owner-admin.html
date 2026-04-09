@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner Admin Panel | Learners' Point</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <style>
+    .lead-overdue { background: rgba(254, 226, 226, .55); }
+  </style>
+</head>
+<body class="about-page-v2">
+<header class="navbar about-nav"><div class="container nav-inner"><a class="logo" href="index.html"><img src="assets/images/logo.png" alt="Learners' Point logo"></a><ul class="nav-links"><li><a href="index.html">Home</a></li><li><a href="courses.html">Batches</a></li><li><a href="payments.html">Payments</a></li><li><a href="batch-cms.html">Batch CMS</a></li><li><a class="active" href="owner-admin.html">Owner Panel</a></li></ul></div></header>
+
+<section class="about-hero-v2 patterned-hero"><div class="container"><h1>Owner Admin Panel</h1><p>Manage leads, filters, follow-up notes, and export Excel securely.</p></div></section>
+
+<section class="section"><div class="container card"><h3>Secure Access</h3><form id="ownerForm" class="contact-form-v2"><input id="ownerKey" type="password" placeholder="Enter OWNER_EXPORT_KEY" required><button class="btn btn-primary" type="submit">Load Leads</button></form><p id="ownerMsg" class="muted"></p><div style="margin-top:10px;"><a id="exportBtn" class="btn btn-outline" href="#" target="_blank" rel="noopener">Download Excel Export</a></div></div></section>
+
+<section class="section patterned-about"><div class="container card"><h3>Lead Insights</h3><div class="grid grid-3"><article class="stat-card"><h3>Total</h3><p id="statTotal" class="muted">0</p></article><article class="stat-card"><h3>New</h3><p id="statNew" class="muted">0</p></article><article class="stat-card"><h3>Contacted + Closed</h3><p id="statDone" class="muted">0</p></article><article class="stat-card"><h3>Overdue Follow-ups</h3><p id="statOverdue" class="muted">0</p></article></div></div></section>
+
+<section class="section patterned-about"><div class="container card"><h3>Analytics Snapshot</h3><p id="analyticsSummary" class="muted">Load owner key to see conversion events.</p><button id="refreshAnalytics" class="btn btn-outline" type="button">Refresh Analytics</button></div></section>
+
+<section class="section patterned-about"><div class="container card"><h3>Filters</h3><div class="grid grid-3"><select id="filterSource"><option value="">All Sources</option><option value="contact_send_message">Contact</option><option value="payment_request">Payment</option><option value="action_modal">Action Modal</option><option value="testimonial_submission">Testimonial</option><option value="newsletter_subscription">Newsletter</option></select><select id="filterStatus"><option value="">All Statuses</option><option value="new">New</option><option value="contacted">Contacted</option><option value="closed">Closed</option></select><input id="filterQ" placeholder="Search by name/email/phone/source"><select id="sortBy"><option value="newest">Newest First</option><option value="oldest">Oldest First</option><option value="followup">Follow-up Time</option></select><label style="display:flex;align-items:center;gap:8px;"><input id="dueOnly" type="checkbox"> Due follow-ups only</label></div><div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;"><button id="applyFilters" class="btn btn-primary" type="button">Apply Filters</button><button id="clearFilters" class="btn btn-outline" type="button">Reset</button></div></div></section>
+
+<section class="section patterned-about"><div class="container card"><h3>Lead Entries</h3><div style="overflow:auto;"><table class="simple-table" id="ownerTable"><thead><tr><th>Created</th><th>Source</th><th>Name</th><th>Phone</th><th>Email</th><th>Status</th><th>Follow-up</th><th>Owner Note</th><th>Save</th><th>Delete</th></tr></thead><tbody id="ownerRows"><tr><td colspan="10" class="muted">No data loaded yet.</td></tr></tbody></table></div></div></section>
+
+<script>
+  const ownerForm = document.getElementById('ownerForm');
+  const ownerMsg = document.getElementById('ownerMsg');
+  const ownerRows = document.getElementById('ownerRows');
+  const ownerKeyInput = document.getElementById('ownerKey');
+  const exportBtn = document.getElementById('exportBtn');
+  const filterSource = document.getElementById('filterSource');
+  const filterStatus = document.getElementById('filterStatus');
+  const filterQ = document.getElementById('filterQ');
+  const sortBy = document.getElementById('sortBy');
+  const dueOnly = document.getElementById('dueOnly');
+  const statTotal = document.getElementById('statTotal');
+  const statNew = document.getElementById('statNew');
+  const statDone = document.getElementById('statDone');
+  const statOverdue = document.getElementById('statOverdue');
+  const analyticsSummary = document.getElementById('analyticsSummary');
+
+  let leadsCache = [];
+
+  function isOverdue(lead) {
+    return !!(lead.followupAt && new Date(lead.followupAt).getTime() <= Date.now() && lead.status !== 'closed');
+  }
+
+  function rowTemplate(lead) {
+    const d = lead.details || {};
+    const name = d.name || d.student_name || '-';
+    const phone = d.phone || '-';
+    const email = d.email || '-';
+    const status = lead.status || 'new';
+    const note = lead.ownerNote || '';
+    const followupValue = lead.followupAt ? new Date(lead.followupAt).toISOString().slice(0, 16) : '';
+
+    return `<tr class="${isOverdue(lead) ? 'lead-overdue' : ''}">
+      <td>${new Date(lead.createdAt).toLocaleString()}</td>
+      <td>${lead.source || '-'}</td>
+      <td>${name}</td>
+      <td>${phone}</td>
+      <td>${email}</td>
+      <td>
+        <select data-id="${lead.id}" class="status-select">
+          ${['new', 'contacted', 'closed'].map(s => `<option value="${s}" ${s === status ? 'selected' : ''}>${s}</option>`).join('')}
+        </select>
+      </td>
+      <td><input data-id="${lead.id}" class="followup-input" type="datetime-local" value="${followupValue}"></td>
+      <td><input data-id="${lead.id}" class="note-input" value="${note.replaceAll('"', '&quot;')}" placeholder="Owner note"></td>
+      <td><button class="btn btn-outline save-status" data-id="${lead.id}" type="button">Save</button></td>
+      <td><button class="btn btn-outline delete-lead" data-id="${lead.id}" type="button">Delete</button></td>
+    </tr>`;
+  }
+
+  function renderRows(leads) {
+    if (!leads.length) {
+      ownerRows.innerHTML = '<tr><td colspan="10" class="muted">No leads found.</td></tr>';
+      return;
+    }
+    ownerRows.innerHTML = leads.map(rowTemplate).join('');
+  }
+
+  function queryParams() {
+    const p = new URLSearchParams();
+    if (filterSource.value) p.set('source', filterSource.value);
+    if (filterStatus.value) p.set('status', filterStatus.value);
+    if (filterQ.value.trim()) p.set('q', filterQ.value.trim());
+    if (sortBy.value) p.set('sort', sortBy.value);
+    if (dueOnly.checked) p.set('dueOnly', 'true');
+    return p.toString();
+  }
+
+  async function loadLeads(key) {
+    const qs = queryParams();
+    const suffix = qs ? `&${qs}` : '';
+    const res = await fetch(`/api/leads/list?key=${encodeURIComponent(key)}${suffix}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to load leads');
+
+    leadsCache = data.leads || [];
+    renderRows(leadsCache);
+    statTotal.textContent = String(data.stats?.total || 0);
+    statNew.textContent = String(data.stats?.new || 0);
+    const done = Number(data.stats?.contacted || 0) + Number(data.stats?.closed || 0);
+    statDone.textContent = String(done);
+    statOverdue.textContent = String(data.stats?.overdue || 0);
+  }
+
+
+  async function loadAnalytics(key) {
+    const res = await fetch(`/api/analytics/summary?key=${encodeURIComponent(key)}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Analytics failed');
+    const top = Object.entries(data.summary || {}).slice(0, 6).map(([k,v]) => `${k}: ${v}`).join(' | ');
+    analyticsSummary.textContent = `Events: ${data.total || 0}${top ? ' | ' + top : ''}`;
+  }
+
+  async function updateStatus(key, id, status, ownerNote, followupAt) {
+    const res = await fetch(`/api/leads/${encodeURIComponent(id)}/status?key=${encodeURIComponent(key)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status, ownerNote, followupAt })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to update status');
+    return data.lead;
+  }
+
+  async function deleteLead(key, id) {
+    const res = await fetch(`/api/leads/${encodeURIComponent(id)}?key=${encodeURIComponent(key)}`, { method: 'DELETE' });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to delete lead');
+    return data;
+  }
+
+  ownerForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const key = ownerKeyInput.value.trim();
+    if (!key) return;
+
+    ownerMsg.textContent = 'Loading leads...';
+    try {
+      await loadLeads(key);
+      exportBtn.href = `/api/leads/export?key=${encodeURIComponent(key)}`;
+      ownerMsg.textContent = `Loaded ${leadsCache.length} leads.`;
+      await loadAnalytics(key);
+    } catch (err) {
+      ownerMsg.textContent = err.message;
+    }
+  });
+
+  document.getElementById('refreshAnalytics').addEventListener('click', async () => {
+    const key = ownerKeyInput.value.trim();
+    if (!key) return (ownerMsg.textContent = 'Enter owner key first.');
+    try { await loadAnalytics(key); ownerMsg.textContent = 'Analytics refreshed.'; } catch (err) { ownerMsg.textContent = err.message; }
+  });
+
+  document.getElementById('applyFilters').addEventListener('click', async () => {
+    const key = ownerKeyInput.value.trim();
+    if (!key) return (ownerMsg.textContent = 'Enter owner key first.');
+    ownerMsg.textContent = 'Applying filters...';
+    try {
+      await loadLeads(key);
+      ownerMsg.textContent = `Showing ${leadsCache.length} filtered leads.`;
+    } catch (err) {
+      ownerMsg.textContent = err.message;
+    }
+  });
+
+  document.getElementById('clearFilters').addEventListener('click', async () => {
+    filterSource.value = '';
+    filterStatus.value = '';
+    filterQ.value = '';
+    sortBy.value = 'newest';
+    dueOnly.checked = false;
+    const key = ownerKeyInput.value.trim();
+    if (!key) return;
+    await loadLeads(key);
+    ownerMsg.textContent = `Filters reset. Showing ${leadsCache.length} leads.`;
+  });
+
+  ownerRows.addEventListener('click', async (e) => {
+    const key = ownerKeyInput.value.trim();
+    if (!key) {
+      ownerMsg.textContent = 'Load panel with owner key first.';
+      return;
+    }
+
+    const saveBtn = e.target.closest('.save-status');
+    if (saveBtn) {
+      const id = saveBtn.dataset.id;
+      const select = document.querySelector(`.status-select[data-id="${id}"]`);
+      const noteInput = document.querySelector(`.note-input[data-id="${id}"]`);
+      const followupInput = document.querySelector(`.followup-input[data-id="${id}"]`);
+      try {
+        await updateStatus(key, id, select?.value || 'new', noteInput?.value || '', followupInput?.value || '');
+        ownerMsg.textContent = `Lead ${id} updated successfully.`;
+        await loadLeads(key);
+      } catch (err) {
+        ownerMsg.textContent = err.message;
+      }
+      return;
+    }
+
+    const deleteBtn = e.target.closest('.delete-lead');
+    if (deleteBtn) {
+      const id = deleteBtn.dataset.id;
+      const ok = confirm('Delete this lead permanently?');
+      if (!ok) return;
+      try {
+        await deleteLead(key, id);
+        ownerMsg.textContent = `Lead ${id} deleted.`;
+        await loadLeads(key);
+      } catch (err) {
+        ownerMsg.textContent = err.message;
+      }
+    }
+  });
+</script>
+</body>
+</html>

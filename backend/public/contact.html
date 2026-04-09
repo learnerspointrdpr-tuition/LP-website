@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact | Learners' Point</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="lp-homepage">
+  <header class="navbar lp-navbar">
+    <div class="container nav-inner">
+      <a class="logo lp-brand" href="index.html" aria-label="Learners' Point home">
+        <img src="assets/images/logo.png" alt="Learners' Point logo">
+        <div>
+          <strong>LEARNERS' POINT</strong>
+          <span>Learn to Excel</span>
+        </div>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="courses.html">Batches</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="testimonials.html">Testimonials</a></li>
+        <li><a class="active" href="contact.html">Contact</a></li>
+        <li><a href="payments.html">Payments</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <section class="lp-page-hero">
+      <div class="container lp-page-hero-inner">
+        <p class="lp-kicker">Contact us</p>
+        <h1>Call LEARNERS' POINT first for admissions, batch timings, and free demo classes.</h1>
+        <p>Families can call first for the fastest response, then use WhatsApp or the inquiry form if needed.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container lp-two-col">
+        <article class="card lp-contact-details-card">
+          <div class="lp-section-head left">
+            <p class="lp-kicker">Reach us directly</p>
+            <h2>We’re happy to help parents and students</h2>
+          </div>
+          <div class="lp-contact-lines">
+            <p><strong>Phone</strong><span>+91 8449608063</span></p>
+            <p><strong>Delhi Contact</strong><span>+91 98960 52711</span></p>
+            <p><strong>Email</strong><span>learnerspointrdpr@gmail.com</span></p>
+            <p><strong>Call First</strong><span>8:00 AM to 8:00 PM</span></p>
+            <p><strong>Batch Timings</strong><span>Morning and Evening batches available based on class and subject</span></p>
+            <p><strong>Center 1</strong><span>Janakpuri, Delhi</span></p>
+            <p><strong>Center 2</strong><span>A-13, Prabal Enclave, Opposite Royal Residency, Near Dev Homes, Bagwara, Rudrapur, Uttarakhand</span></p>
+          </div>
+          <div class="lp-whatsapp-row">
+            <a class="lp-whatsapp-link" href="https://wa.me/918449608063" target="_blank" rel="noopener">WhatsApp Uttarakhand</a>
+            <a class="lp-whatsapp-link" href="https://wa.me/919896052711" target="_blank" rel="noopener">WhatsApp Delhi</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="lp-section-head left">
+            <p class="lp-kicker">Send inquiry</p>
+            <h2>Leave your details if you cannot call right away</h2>
+          </div>
+          <form id="contactForm" class="contact-form-v2">
+            <input name="name" required placeholder="Your Name">
+            <input name="phone" required type="tel" placeholder="Phone Number">
+            <input name="email" required type="email" placeholder="Email Address">
+            <select name="interest" required>
+              <option value="">Select Batch Interest</option>
+              <option>Up to Class 5 - All Subjects</option>
+              <option>Classes 6 to 10 - Mathematics and Science</option>
+              <option>Class 11 and 12 - Commerce</option>
+            </select>
+            <textarea name="message" required placeholder="Tell us how we can help"></textarea>
+            <button class="btn btn-primary" type="submit">Send Message</button>
+          </form>
+          <p id="contactMsg" class="muted"></p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="about-footer-v2">
+    <div class="container footer-grid-v2">
+      <div>
+        <h3>LEARNERS' POINT</h3>
+        <p>Trusted coaching with personalized support for every learner.</p>
+        <p>Uttarakhand: +91 8449608063</p>
+        <p>Delhi: +91 98960 52711</p>
+        <p>Email: learnerspointrdpr@gmail.com</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <a href="index.html">Home</a>
+        <a href="courses.html">Batches</a>
+        <a href="about.html">About</a>
+        <a href="payments.html">Payments</a>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <a class="btn btn-outline" href="https://wa.me/918449608063" target="_blank" rel="noopener">WhatsApp Support</a>
+        <a href="https://www.youtube.com/@Shivali_KhannaLP" target="_blank" rel="noopener">YouTube Channel</a>
+      </div>
+    </div>
+    <div class="container footer-copy-v2">Copyright 2026 Learners' Point. All rights reserved.</div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    LPApp.bindSimpleForm('#contactForm', '#contactMsg', 'Thank you. Your message has been sent successfully.', 'contact_send_message');
+  </script>
+</body>
+</html>

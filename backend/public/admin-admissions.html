@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Admissions | Learners' Point</title>
+  <link rel="stylesheet" href="/assets/css/styles.css">
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="sidebar">
+    <a class="logo" href="/index.html"><img src="/assets/images/logo.png" alt="Learners' Point logo"></a>
+    <nav class="side-menu">
+      <a href="/admin-dashboard.html">Overview</a>
+      <a href="/admin-batches.html">Batches</a>
+      <a class="active" href="/admin-admissions.html">Admissions</a>
+      <a href="/admin-reports.html">Reports</a>
+      <a href="#" id="logoutBtn">Logout</a>
+    </nav>
+  </aside>
+
+  <main class="admin-content">
+    <section class="page-intro">
+      <div class="page-kicker">Admin Module</div>
+      <h1 class="page-title">Admissions & Lead Pipeline</h1>
+      <p class="page-copy">Track fresh inquiries, demo scheduling, center allocation, and the full journey from first call to final admission.</p>
+    </section>
+
+    <section class="subpage-grid-2">
+      <article class="panel-surface">
+        <h3>Lead Pipeline</h3>
+        <div class="ui-stack" style="margin-top:12px;">
+          <select class="ui-input" id="centerFilter">
+            <option value="all">All Centers</option>
+            <option value="Rudrapur">Rudrapur</option>
+            <option value="Delhi">Delhi</option>
+          </select>
+          <div class="ui-meta">
+            <span class="ui-pill">Inquiries</span>
+            <span class="ui-pill warm">Follow-Up Ready</span>
+          </div>
+        </div>
+        <ul id="leadList" class="ui-list" style="margin-top:12px;"></ul>
+      </article>
+
+      <article class="panel-surface panel-surface--tint">
+        <h3>Demo Classes</h3>
+        <div class="ui-stack" style="margin-top:12px;">
+          <input class="ui-input" id="demoStudentName" placeholder="Student Name">
+          <input class="ui-input" id="demoPhone" placeholder="Phone Number">
+          <select class="ui-input" id="demoClassInterest">
+            <option value="">Select Class Interest</option>
+            <option>Up to Class 5 - All Subjects</option>
+            <option>Classes 6 to 10 - Mathematics and Science</option>
+            <option>Class 11 and 12 - Commerce</option>
+          </select>
+          <div class="ui-inline">
+            <select class="ui-input" id="demoCenter" style="flex:1;min-width:140px;"><option>Rudrapur</option><option>Delhi</option></select>
+            <select class="ui-input" id="demoMode" style="flex:1;min-width:140px;"><option>Offline</option><option>Online</option></select>
+          </div>
+          <input class="ui-input" id="demoDate" type="date">
+          <textarea class="ui-input" id="demoNote" rows="2" placeholder="Demo note"></textarea>
+          <button class="btn btn-primary" id="saveDemoBtn" type="button">Schedule Demo</button>
+          <p id="demoStatus" class="muted"></p>
+        </div>
+        <ul id="demoList" class="ui-list" style="margin-top:12px;"></ul>
+      </article>
+    </section>
+  </main>
+</div>
+
+<script src="/auth-guard.js"></script>
+<script>
+  function headers() {
+    const user = JSON.parse(localStorage.getItem('lp_user') || '{}');
+    return { 'Content-Type': 'application/json', ...(user?.token ? { Authorization: `Bearer ${user.token}` } : {}) };
+  }
+
+  function activeCenter() {
+    return document.getElementById('centerFilter').value || 'all';
+  }
+
+  async function loadLeads() {
+    const res = await fetch(`/api/admin/leads?center=${encodeURIComponent(activeCenter())}`, { headers: headers() });
+    const data = await res.json();
+    const leads = data.leads || [];
+    document.getElementById('leadList').innerHTML = leads.map((lead) => `
+      <li>
+        <strong>${lead.details?.name || lead.details?.studentName || 'Unknown lead'}</strong>
+        <p class="muted">${lead.details?.phone || lead.details?.email || 'No contact'}</p>
+        <p class="muted">${lead.pipelineStage || 'new inquiry'} | ${lead.assignedCenter || 'Unassigned'}</p>
+      </li>
+    `).join('') || '<li class="muted">No leads yet.</li>';
+  }
+
+  async function loadDemos() {
+    const res = await fetch(`/api/admin/demos?center=${encodeURIComponent(activeCenter())}`, { headers: headers() });
+    const data = await res.json();
+    const demos = data.demos || [];
+    document.getElementById('demoList').innerHTML = demos.map((demo) => `
+      <li>
+        <strong>${demo.studentName}</strong>
+        <p class="muted">${demo.classInterest}</p>
+        <p class="muted">${demo.phone} | ${demo.center} | ${demo.date}</p>
+        <p class="muted">${demo.status}</p>
+      </li>
+    `).join('') || '<li class="muted">No demos yet.</li>';
+  }
+
+  async function saveDemo() {
+    const payload = {
+      studentName: document.getElementById('demoStudentName').value.trim(),
+      phone: document.getElementById('demoPhone').value.trim(),
+      classInterest: document.getElementById('demoClassInterest').value,
+      center: document.getElementById('demoCenter').value,
+      mode: document.getElementById('demoMode').value,
+      date: document.getElementById('demoDate').value,
+      note: document.getElementById('demoNote').value.trim()
+    };
+    const status = document.getElementById('demoStatus');
+    status.textContent = 'Saving...';
+    const res = await fetch('/api/admin/demos', { method: 'POST', headers: headers(), body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Unable to save demo');
+    status.textContent = 'Demo saved.';
+    document.getElementById('demoStudentName').value = '';
+    document.getElementById('demoPhone').value = '';
+    document.getElementById('demoClassInterest').value = '';
+    document.getElementById('demoDate').value = '';
+    document.getElementById('demoNote').value = '';
+    await loadDemos();
+  }
+
+  document.getElementById('saveDemoBtn').addEventListener('click', () => saveDemo().catch((e) => {
+    document.getElementById('demoStatus').textContent = e.message;
+  }));
+  document.getElementById('centerFilter').addEventListener('change', () => {
+    Promise.all([loadLeads(), loadDemos()]).catch((e) => alert(e.message));
+  });
+  document.getElementById('logoutBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    localStorage.removeItem('lp_user');
+    window.location.href = '/login.html';
+  });
+
+  Promise.all([loadLeads(), loadDemos()]).catch((err) => alert(err.message));
+</script>
+</body>
+</html>

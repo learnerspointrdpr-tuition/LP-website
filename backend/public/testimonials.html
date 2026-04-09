@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Testimonials | Learners' Point</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body class="lp-homepage">
+  <header class="navbar lp-navbar">
+    <div class="container nav-inner">
+      <a class="logo lp-brand" href="index.html" aria-label="Learners' Point home">
+        <img src="assets/images/logo.png" alt="Learners' Point logo">
+        <div>
+          <strong>LEARNERS' POINT</strong>
+          <span>Learn to Excel</span>
+        </div>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="courses.html">Batches</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a class="active" href="testimonials.html">Testimonials</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="payments.html">Payments</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <section class="lp-page-hero">
+      <div class="container lp-page-hero-inner">
+        <p class="lp-kicker">Success stories</p>
+        <h1>What students and parents say about learning with LEARNERS' POINT.</h1>
+        <p>Trust grows when families see better confidence, stronger concepts, and regular communication.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container grid grid-3">
+        <article class="card lp-quote-card">
+          <p class="lp-quote-mark">"</p>
+          <h3>Clear and easy to understand</h3>
+          <p class="muted">The way concepts are taught here is very clear and easy to understand. My confidence has improved a lot.</p>
+          <span>Bhavye, Student</span>
+        </article>
+        <article class="card lp-quote-card">
+          <p class="lp-quote-mark">"</p>
+          <h3>Real improvement in performance</h3>
+          <p class="muted">Regular tests and doubt sessions helped me stay consistent. I've seen real improvement in my performance.</p>
+          <span>Akshaj, Student</span>
+        </article>
+        <article class="card lp-quote-card">
+          <p class="lp-quote-mark">"</p>
+          <h3>Interactive and never boring</h3>
+          <p class="muted">Classes are interactive and never boring. Teachers make sure every topic is properly understood.</p>
+          <span>Anushka, Student</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container grid grid-2">
+        <article class="card lp-quote-card">
+          <p class="lp-quote-mark">"</p>
+          <h3>Excellent discipline and teaching quality</h3>
+          <p class="muted">Excellent discipline and teaching quality. My son has become more focused and serious about studies.</p>
+          <span>Mr. Singh, Father of Balram Singh</span>
+        </article>
+        <article class="card lp-quote-card">
+          <p class="lp-quote-mark">"</p>
+          <h3>Very satisfied with the progress</h3>
+          <p class="muted">The personal attention and regular feedback are very helpful. We are very satisfied with the progress.</p>
+          <span>Mrs. Kaur, Mother of Navneet</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container lp-two-col">
+        <article class="card lp-highlight-card">
+          <p class="lp-panel-label">Why feedback matters</p>
+          <h3>We care about long-term trust, not just admissions.</h3>
+          <p class="muted">Parent and student feedback reflects the personal attention, clear teaching, and regular discipline we aim to deliver in every batch.</p>
+        </article>
+        <article class="card">
+          <div class="lp-section-head left">
+            <p class="lp-kicker">Share your experience</p>
+            <h2>Tell us how LEARNERS' POINT helped you</h2>
+          </div>
+          <form id="testimonialForm" class="contact-form-v2">
+            <input name="name" required placeholder="Your Name">
+            <input name="phone" required type="tel" placeholder="Phone Number">
+            <input name="email" type="email" placeholder="Email Address (optional)">
+            <select name="role" required>
+              <option value="">You are a...</option>
+              <option>Student</option>
+              <option>Parent</option>
+            </select>
+            <textarea name="feedback" required placeholder="Write your feedback"></textarea>
+            <button class="btn btn-primary" type="submit">Submit Testimonial</button>
+          </form>
+          <p id="testimonialMsg" class="muted"></p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="about-footer-v2">
+    <div class="container footer-grid-v2">
+      <div>
+        <h3>LEARNERS' POINT</h3>
+        <p>Helping students grow with clarity, discipline, and personalized care.</p>
+        <p>Uttarakhand: +91 8449608063</p>
+        <p>Delhi: +91 98960 52711</p>
+        <p>Email: learnerspointrdpr@gmail.com</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <a href="index.html">Home</a>
+        <a href="courses.html">Batches</a>
+        <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div>
+        <h4>Admissions</h4>
+        <a class="btn btn-outline" href="contact.html">Request a Call Back</a>
+        <a href="https://www.youtube.com/@Shivali_KhannaLP" target="_blank" rel="noopener">YouTube Channel</a>
+      </div>
+    </div>
+    <div class="container footer-copy-v2">Copyright 2026 Learners' Point. All rights reserved.</div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    LPApp.bindSimpleForm('#testimonialForm', '#testimonialMsg', 'Thank you for your feedback.', 'testimonial_submission');
+  </script>
+</body>
+</html>

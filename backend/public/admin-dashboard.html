@@ -1,0 +1,1171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Learners' Point</title>
+  <link rel="stylesheet" href="/assets/css/styles.css">
+  <style>
+    .admin-app { min-height: 100vh; display: grid; grid-template-columns: 280px 1fr; }
+    .admin-sidebar { background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 100%); color: #e2e8f0; padding: 22px 18px; }
+    .admin-brand img { height: 60px; width: 60px; border-radius: 50%; }
+    .admin-brand strong { display: block; margin-top: 14px; font-size: 1.1rem; }
+    .admin-brand span { color: #cbd5e1; font-size: 0.92rem; }
+    .admin-nav { display: grid; gap: 8px; margin-top: 24px; }
+    .admin-nav a { color: #dbeafe; padding: 11px 13px; border-radius: 12px; font-weight: 700; }
+    .admin-nav a.active, .admin-nav a:hover { background: rgba(255,255,255,0.12); }
+    .admin-main { padding: 24px; background: #eef4ff; }
+    .admin-shell { display: grid; gap: 16px; }
+    .hero-panel, .section-card { background: rgba(255,255,255,0.94); border-radius: 20px; box-shadow: var(--shadow-soft); padding: 18px; border: 1px solid rgba(148,163,184,0.18); }
+    .hero-grid, .double-grid, .triple-grid { display: grid; gap: 16px; }
+    .hero-grid { grid-template-columns: 1.15fr .85fr; }
+    .double-grid { grid-template-columns: 1.1fr .9fr; }
+    .triple-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .quad-grid { display: grid; gap: 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .top-tools { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .top-tools input, .top-tools select, .control-input {
+      border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px 12px; font: inherit; background: #fff; width: 100%;
+    }
+    .top-tools input { flex: 1; min-width: 220px; }
+    .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 14px; }
+    .metric-card { border-radius: 18px; padding: 16px; color: #fff; box-shadow: 0 12px 26px rgba(15,23,42,.12); }
+    .m1 { background: linear-gradient(135deg, #f97316, #fb7185); }
+    .m2 { background: linear-gradient(135deg, #14b8a6, #2dd4bf); }
+    .m3 { background: linear-gradient(135deg, #2563eb, #60a5fa); }
+    .m4 { background: linear-gradient(135deg, #7c3aed, #06b6d4); }
+    .m5 { background: linear-gradient(135deg, #eab308, #f59e0b); }
+    .m6 { background: linear-gradient(135deg, #ec4899, #f97316); }
+    .metric-card p { opacity: 0.9; }
+    .metric-card strong { display: block; margin-top: 10px; font-size: 1.8rem; }
+    .admin-table-wrap { overflow: auto; }
+    .admin-table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    .admin-table th, .admin-table td { text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; }
+    .admin-table th { color: #475569; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .chip { display: inline-flex; align-items: center; border-radius: 999px; padding: 4px 9px; font-size: 0.78rem; font-weight: 800; }
+    .chip.ok { background: #dcfce7; color: #166534; }
+    .chip.warn { background: #fef3c7; color: #92400e; }
+    .chip.danger { background: #fee2e2; color: #991b1b; }
+    .list-clean { list-style: none; padding: 0; display: grid; gap: 10px; }
+    .list-clean li { border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px; background: #fff; }
+    .quick-actions { display: grid; gap: 12px; }
+    .quick-actions .btn { width: 100%; }
+    .form-grid { display: grid; gap: 10px; }
+    .compact-form { display: grid; gap: 8px; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .muted-note { color: #64748b; font-size: 0.92rem; }
+    .lead-card { display: grid; gap: 8px; }
+    .lead-actions { display: grid; gap: 8px; }
+    .lead-actions select, .lead-actions input, .lead-actions textarea { border: 1px solid #cbd5e1; border-radius: 10px; padding: 9px 10px; font: inherit; background: #fff; width: 100%; }
+    .fee-reminder { display: grid; gap: 4px; }
+    .small-btn { padding: 9px 12px; border-radius: 10px; font-size: 0.9rem; }
+    .inline-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .attendance-row { display: grid; gap: 8px; }
+    .attendance-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .stack-grid { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
+    dialog { border: none; border-radius: 18px; padding: 0; width: min(560px, 94vw); }
+    .modal-body { padding: 18px; display: grid; gap: 10px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+    @media (max-width: 1100px) {
+      .admin-app { grid-template-columns: 1fr; }
+      .hero-grid, .double-grid, .triple-grid, .quad-grid, .stack-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="admin-app">
+  <aside class="admin-sidebar">
+    <a class="admin-brand" href="/index.html">
+      <img src="/assets/images/logo.png" alt="Learners' Point logo">
+      <strong id="profileName">Admin User</strong>
+      <span>Operations and academic control</span>
+    </a>
+    <nav class="admin-nav">
+      <a class="active" href="#overview">Overview</a>
+      <a href="/admin-batches.html">Batches</a>
+      <a href="/admin-admissions.html">Admissions</a>
+      <a href="/admin-reports.html">Reports</a>
+      <a href="#studentsSec">Students</a>
+      <a href="#" id="logoutBtn">Logout</a>
+    </nav>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-shell">
+      <section class="hero-panel" id="overview">
+        <div class="hero-grid">
+          <div>
+            <div class="page-kicker">Admin Module</div>
+            <h1 class="page-title">Admin Dashboard</h1>
+            <p class="page-copy">Run admissions, batches, attendance, fees, announcements, and academic operations from one stronger center-control dashboard.</p>
+            <div class="top-tools">
+              <input id="searchInput" placeholder="Search by student, guardian, class, or status">
+              <select id="centerFilter">
+                <option value="all">All Centers</option>
+                <option value="Rudrapur">Rudrapur</option>
+                <option value="Delhi">Delhi</option>
+              </select>
+              <select id="feeFilter">
+                <option value="all">All Fee States</option>
+                <option value="paid">Paid</option>
+                <option value="partial">Partial</option>
+                <option value="due">Due</option>
+              </select>
+              <button class="btn btn-primary" id="openStudentModal">Add Student</button>
+              <button class="btn btn-outline" id="openTeacherModal">Add Teacher</button>
+            </div>
+          </div>
+          <div class="section-card" style="background:linear-gradient(135deg,#eff6ff,#fff7ed);">
+            <div class="section-head">
+              <h3>Quick Actions</h3>
+            </div>
+            <p class="muted-note" style="margin-bottom:12px;">Jump quickly into the high-traffic admin modules and keep daily operations moving.</p>
+            <div class="quick-actions">
+              <button class="btn btn-primary" id="scrollAnnouncementsBtn" type="button">Post Announcement</button>
+              <a class="btn btn-outline" href="/admin-batches.html">Batch Page</a>
+              <a class="btn btn-outline" href="/admin-admissions.html">Admissions Page</a>
+              <a class="btn btn-outline" href="/admin-reports.html">Reports Page</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="metric-grid">
+          <article class="metric-card m1"><p>Total Students</p><strong id="st_total">--</strong></article>
+          <article class="metric-card m2"><p>Teachers</p><strong id="st_teachers">--</strong></article>
+          <article class="metric-card m3"><p>Attendance Average</p><strong id="st_att">--%</strong></article>
+          <article class="metric-card m4"><p>Fee Collection Index</p><strong id="st_fees">--</strong></article>
+          <article class="metric-card m5"><p>New Admissions</p><strong id="st_new">--</strong></article>
+          <article class="metric-card m6"><p>Open Tickets</p><strong id="st_tickets">--</strong></article>
+        </div>
+      </section>
+
+      <section class="double-grid">
+        <article class="section-card" id="studentsSec">
+          <div class="section-head">
+            <div>
+              <h3>Students</h3>
+              <div class="muted-note">Live student records with quick filtering</div>
+            </div>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr><th>Name</th><th>Class</th><th>Guardian</th><th>Attendance</th><th>Fee</th><th>Status</th></tr>
+              </thead>
+              <tbody id="studentRows"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="section-card" id="teachersSec">
+          <div class="section-head">
+            <div>
+              <h3>Teachers</h3>
+              <div class="muted-note">Current faculty load and status</div>
+            </div>
+          </div>
+          <ul id="teacherList" class="list-clean"></ul>
+        </article>
+      </section>
+
+      <section class="stack-grid">
+        <article class="section-card">
+          <div class="section-head">
+            <div>
+              <h3>Batch Management</h3>
+              <div class="muted-note">Create and maintain active teaching batches</div>
+            </div>
+          </div>
+          <div class="compact-form">
+            <input class="control-input" id="batchProgram" placeholder="Program / Batch Name">
+            <div class="inline-actions">
+              <select class="control-input" id="batchType" style="flex:1;min-width:140px;"><option>upcoming</option><option>ongoing</option></select>
+              <select class="control-input" id="batchCenter" style="flex:1;min-width:140px;"><option>Rudrapur</option><option>Delhi</option></select>
+            </div>
+            <div class="inline-actions">
+              <input class="control-input" id="batchStarts" type="date" style="flex:1;min-width:140px;">
+              <input class="control-input" id="batchTiming" placeholder="Timing" style="flex:1;min-width:140px;">
+            </div>
+            <div class="inline-actions">
+              <input class="control-input" id="batchMode" placeholder="Mode (Online/Offline)" style="flex:1;min-width:140px;">
+              <input class="control-input" id="batchSeats" type="number" min="0" placeholder="Seats" style="flex:1;min-width:140px;">
+            </div>
+            <input class="control-input" id="batchTeacher" placeholder="Teacher Name">
+            <button class="btn btn-primary" id="saveBatchBtn" type="button">Save Batch</button>
+            <p id="batchStatus" class="muted-note"></p>
+          </div>
+          <ul id="batchList" class="list-clean" style="margin-top:12px;"></ul>
+        </article>
+
+        <article class="section-card">
+          <div class="section-head">
+            <div>
+              <h3>Test & Result Entry</h3>
+              <div class="muted-note">Enter marks and view recent academic results</div>
+            </div>
+          </div>
+          <div class="compact-form">
+            <select class="control-input" id="testStudent"></select>
+            <div class="inline-actions">
+              <input class="control-input" id="testExam" placeholder="Exam Name" style="flex:1;min-width:140px;">
+              <input class="control-input" id="testSubject" placeholder="Subject" style="flex:1;min-width:140px;">
+            </div>
+            <div class="inline-actions">
+              <input class="control-input" id="testScore" type="number" min="0" placeholder="Score" style="flex:1;min-width:140px;">
+              <input class="control-input" id="testMaxMarks" type="number" min="1" value="100" placeholder="Max Marks" style="flex:1;min-width:140px;">
+            </div>
+            <button class="btn btn-primary" id="saveTestBtn" type="button">Save Test Result</button>
+            <p id="testStatus" class="muted-note"></p>
+          </div>
+          <ul id="testAdminList" class="list-clean" style="margin-top:12px;"></ul>
+        </article>
+      </section>
+
+      <section class="quad-grid">
+        <article class="section-card">
+          <div class="section-head">
+            <div>
+              <h3>Fee Reminders</h3>
+              <div class="muted-note">Students needing fee follow-up</div>
+            </div>
+          </div>
+          <ul id="feeReminderList" class="list-clean"></ul>
+        </article>
+
+        <article class="section-card">
+          <div class="section-head">
+            <div>
+              <h3>Lead Pipeline</h3>
+              <div class="muted-note">Demo and admission follow-up tracker</div>
+            </div>
+          </div>
+          <ul id="leadPipelineList" class="list-clean"></ul>
+        </article>
+
+        <article class="section-card" id="announcementsSec">
+          <div class="section-head">
+            <div>
+              <h3>Announcements</h3>
+              <div class="muted-note">Push notices to student and parent panels</div>
+            </div>
+          </div>
+          <div class="form-grid">
+            <input class="control-input" id="annTitle" placeholder="Announcement title">
+            <textarea class="control-input" id="annMessage" rows="4" placeholder="Announcement message"></textarea>
+            <input class="control-input" id="annDate" type="date">
+            <button class="btn btn-primary" id="publishAnnouncementBtn" type="button">Publish Announcement</button>
+            <p id="announcementStatus" class="muted-note"></p>
+          </div>
+          <ul id="announcementList" class="list-clean" style="margin-top:12px;"></ul>
+        </article>
+
+        <article class="section-card" id="activitySec">
+          <div class="section-head">
+            <div>
+              <h3>Recent Leads</h3>
+              <div class="muted-note">Latest admission and inquiry activity</div>
+            </div>
+          </div>
+          <ul id="leadList" class="list-clean"></ul>
+        </article>
+      </section>
+
+      <section class="section-card">
+        <div class="section-head">
+          <div>
+            <h3>Recent Events</h3>
+            <div class="muted-note">System interactions and parent bookings</div>
+          </div>
+        </div>
+        <ul id="eventList" class="list-clean"></ul>
+      </section>
+
+      <section class="double-grid">
+        <article class="section-card">
+          <div class="section-head">
+            <div>
+              <h3>Attendance Board</h3>
+              <div class="muted-note">Mark attendance for the selected date</div>
+            </div>
+            <input class="control-input" id="attendanceDate" type="date" style="max-width:180px;">
+          </div>
+          <ul id="attendanceList" class="list-clean"></ul>
+        </article>
+
+        <article class="section-card">
+          <div class="section-head">
+            <div>
+              <h3>Demo Class Board</h3>
+              <div class="muted-note">Schedule and update demo class follow-ups</div>
+            </div>
+          </div>
+          <div class="compact-form">
+            <input class="control-input" id="demoStudentName" placeholder="Student Name">
+            <input class="control-input" id="demoPhone" placeholder="Phone Number">
+            <select class="control-input" id="demoClassInterest">
+              <option value="">Select Class Interest</option>
+              <option>Up to Class 5 - All Subjects</option>
+              <option>Classes 6 to 10 - Mathematics and Science</option>
+              <option>Class 11 and 12 - Commerce</option>
+            </select>
+            <div class="inline-actions">
+              <select class="control-input" id="demoCenter" style="flex:1;min-width:140px;"><option>Rudrapur</option><option>Delhi</option></select>
+              <select class="control-input" id="demoMode" style="flex:1;min-width:140px;"><option>Offline</option><option>Online</option></select>
+            </div>
+            <input class="control-input" id="demoDate" type="date">
+            <textarea class="control-input" id="demoNote" rows="2" placeholder="Demo note"></textarea>
+            <button class="btn btn-primary" id="saveDemoBtn" type="button">Schedule Demo</button>
+            <p id="demoStatus" class="muted-note"></p>
+          </div>
+          <ul id="demoList" class="list-clean" style="margin-top:12px;"></ul>
+        </article>
+      </section>
+
+      <section class="stack-grid">
+        <article class="section-card">
+          <div class="section-head">
+            <div>
+              <h3>Fee History</h3>
+              <div class="muted-note">Record and review received payments</div>
+            </div>
+          </div>
+          <div class="compact-form">
+            <select class="control-input" id="feeStudent"></select>
+            <div class="inline-actions">
+              <input class="control-input" id="feeAmount" type="number" min="1" placeholder="Amount" style="flex:1;min-width:140px;">
+              <input class="control-input" id="feeDate" type="date" style="flex:1;min-width:140px;">
+            </div>
+            <div class="inline-actions">
+              <select class="control-input" id="feeMode" style="flex:1;min-width:140px;"><option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Manual</option></select>
+              <input class="control-input" id="feeNote" placeholder="Payment note" style="flex:1;min-width:140px;">
+            </div>
+            <button class="btn btn-primary" id="saveFeeHistoryBtn" type="button">Record Payment</button>
+            <p id="feeHistoryStatus" class="muted-note"></p>
+          </div>
+          <ul id="feeHistoryList" class="list-clean" style="margin-top:12px;"></ul>
+        </article>
+
+        <article class="section-card">
+          <div class="section-head">
+            <div>
+              <h3>Attendance Report</h3>
+              <div class="muted-note">Review attendance across a date range</div>
+            </div>
+          </div>
+          <div class="inline-actions">
+            <input class="control-input" id="reportDateFrom" type="date" style="flex:1;min-width:140px;">
+            <input class="control-input" id="reportDateTo" type="date" style="flex:1;min-width:140px;">
+            <button class="btn btn-outline" id="loadAttendanceReportBtn" type="button">Load Report</button>
+          </div>
+          <ul id="attendanceReportList" class="list-clean" style="margin-top:12px;"></ul>
+        </article>
+      </section>
+    </div>
+  </main>
+</div>
+
+<dialog id="studentModal">
+  <div class="modal-body">
+    <h3>Add Student</h3>
+    <input class="control-input" id="s_name" placeholder="Student Name">
+    <input class="control-input" id="s_class" placeholder="Class">
+    <input class="control-input" id="s_guardian" placeholder="Guardian Name">
+    <input class="control-input" id="s_att" type="number" min="0" max="100" placeholder="Attendance %">
+    <select class="control-input" id="s_center"><option>Rudrapur</option><option>Delhi</option></select>
+    <input class="control-input" id="s_batch" placeholder="Batch Name">
+    <input class="control-input" id="s_fee_amount" type="number" min="0" placeholder="Monthly Fee">
+    <input class="control-input" id="s_last_payment" type="date">
+    <select class="control-input" id="s_fee"><option>Paid</option><option>Partial</option><option>Due</option></select>
+    <select class="control-input" id="s_status"><option>Active</option><option>Pending Docs</option><option>Inactive</option></select>
+    <div class="modal-actions">
+      <button class="btn btn-outline" type="button" onclick="closeModal('studentModal')">Cancel</button>
+      <button class="btn btn-primary" type="button" id="saveStudentBtn">Save Student</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="teacherModal">
+  <div class="modal-body">
+    <h3>Add Teacher</h3>
+    <input class="control-input" id="t_name" placeholder="Teacher Name">
+    <input class="control-input" id="t_subject" placeholder="Subject">
+    <input class="control-input" id="t_classes" type="number" min="0" placeholder="Classes handled">
+    <select class="control-input" id="t_center"><option>Rudrapur</option><option>Delhi</option></select>
+    <select class="control-input" id="t_status"><option>Active</option><option>On Leave</option></select>
+    <div class="modal-actions">
+      <button class="btn btn-outline" type="button" onclick="closeModal('teacherModal')">Cancel</button>
+      <button class="btn btn-primary" type="button" id="saveTeacherBtn">Save Teacher</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="auth-guard.js"></script>
+<script>
+  let allStudents = [];
+  let allTeachers = [];
+  let allLeads = [];
+  let feeReminders = [];
+  let allAttendance = [];
+  let allDemos = [];
+  let allBatches = [];
+  let allTests = [];
+  let feeHistory = [];
+
+  function activeCenter() {
+    return document.getElementById('centerFilter').value || 'all';
+  }
+
+  function getAuthHeaders() {
+    const user = JSON.parse(localStorage.getItem('lp_user') || '{}');
+    const headers = { 'Content-Type': 'application/json' };
+    if (user?.token) headers.Authorization = `Bearer ${user.token}`;
+    return headers;
+  }
+
+  function feeClass(fee) {
+    const value = String(fee || '').toLowerCase();
+    if (value.includes('paid')) return 'ok';
+    if (value.includes('partial')) return 'warn';
+    return 'danger';
+  }
+
+  function renderStudents(rows) {
+    const tbody = document.getElementById('studentRows');
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="muted-note">No students found.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map((s) => `
+      <tr>
+        <td>${s.name || '-'}</td>
+        <td>${s.class || '-'}</td>
+        <td>${s.guardian || '-'}</td>
+        <td>${Number(s.attendance || 0)}%</td>
+        <td><span class="chip ${feeClass(s.feeStatus)}">${s.feeStatus || '-'}</span></td>
+        <td>${s.status || '-'}</td>
+      </tr>
+    `).join('');
+  }
+
+  function renderTeachers(rows) {
+    const root = document.getElementById('teacherList');
+    if (!rows.length) {
+      root.innerHTML = '<li class="muted-note">No teacher records yet.</li>';
+      return;
+    }
+    root.innerHTML = rows.map((t) => `
+      <li>
+        <strong>${t.name}</strong>
+        <p class="muted-note">${t.subject}</p>
+        <p class="muted-note">${t.classes || 0} classes handled | ${t.status}</p>
+      </li>
+    `).join('');
+  }
+
+  function renderAnnouncements(rows) {
+    const root = document.getElementById('announcementList');
+    if (!rows.length) {
+      root.innerHTML = '<li class="muted-note">No announcements yet.</li>';
+      return;
+    }
+    root.innerHTML = rows.map((item) => `
+      <li>
+        <strong>${item.title}</strong>
+        <p class="muted-note">${item.message}</p>
+        <p class="muted-note">${item.date || '-'}</p>
+      </li>
+    `).join('');
+  }
+
+  function renderFeeReminders(rows) {
+    const root = document.getElementById('feeReminderList');
+    if (!rows.length) {
+      root.innerHTML = '<li class="muted-note">No fee reminders for this center.</li>';
+      return;
+    }
+    root.innerHTML = rows.map((item) => `
+      <li class="fee-reminder">
+        <strong>${item.name}</strong>
+        <p class="muted-note">Class ${item.class} | ${item.center}</p>
+        <p class="muted-note">Fee: ${item.feeStatus} | INR ${item.monthlyFee || 0}</p>
+        <p class="muted-note">Last payment: ${item.lastPaymentDate || 'Not recorded'}</p>
+        <div class="inline-actions">
+          <button class="btn btn-outline small-btn" type="button" data-update-fee="${item.id}">Update Fee Status</button>
+        </div>
+      </li>
+    `).join('');
+  }
+
+  function renderLeadPipeline(rows) {
+    const root = document.getElementById('leadPipelineList');
+    if (!rows.length) {
+      root.innerHTML = '<li class="muted-note">No leads captured yet.</li>';
+      return;
+    }
+    root.innerHTML = rows.map((lead) => `
+      <li class="lead-card">
+        <div>
+          <strong>${lead.details?.name || lead.details?.studentName || 'Unknown lead'}</strong>
+          <p class="muted-note">${lead.details?.phone || lead.details?.email || 'No contact'} | ${lead.source || 'website'}</p>
+          <p class="muted-note">Stage: ${lead.pipelineStage || 'new inquiry'} | Center: ${lead.assignedCenter || 'Unassigned'}</p>
+        </div>
+        <div class="lead-actions">
+          <select data-lead-field="pipelineStage" data-lead-id="${lead.id}">
+            <option ${String(lead.pipelineStage).toLowerCase() === 'new inquiry' ? 'selected' : ''}>new inquiry</option>
+            <option ${String(lead.pipelineStage).toLowerCase() === 'demo requested' ? 'selected' : ''}>demo requested</option>
+            <option ${String(lead.pipelineStage).toLowerCase() === 'follow-up' ? 'selected' : ''}>follow-up</option>
+            <option ${String(lead.pipelineStage).toLowerCase() === 'admission done' ? 'selected' : ''}>admission done</option>
+            <option ${String(lead.pipelineStage).toLowerCase() === 'closed' ? 'selected' : ''}>closed</option>
+          </select>
+          <select data-lead-field="assignedCenter" data-lead-id="${lead.id}">
+            <option ${String(lead.assignedCenter).toLowerCase() === 'rudrapur' ? 'selected' : ''}>Rudrapur</option>
+            <option ${String(lead.assignedCenter).toLowerCase() === 'delhi' ? 'selected' : ''}>Delhi</option>
+            <option ${String(lead.assignedCenter).toLowerCase() === 'unassigned' ? 'selected' : ''}>Unassigned</option>
+          </select>
+          <input data-lead-field="batch" data-lead-id="${lead.id}" placeholder="Assigned batch" value="${lead.batch || ''}">
+          <input data-lead-field="monthlyFee" data-lead-id="${lead.id}" type="number" min="0" placeholder="Monthly fee" value="${lead.monthlyFee || ''}">
+          <input data-lead-field="followUpDate" data-lead-id="${lead.id}" type="date" value="${lead.followUpDate || ''}">
+          <textarea data-lead-field="note" data-lead-id="${lead.id}" rows="2" placeholder="Follow-up note">${lead.note || ''}</textarea>
+          <div class="inline-actions">
+            <button class="btn btn-outline small-btn" type="button" data-save-lead="${lead.id}">Save Lead Update</button>
+            <button class="btn btn-primary small-btn" type="button" data-convert-lead="${lead.id}">Convert to Admission</button>
+          </div>
+        </div>
+      </li>
+    `).join('');
+  }
+
+  function renderAttendance(rows) {
+    const root = document.getElementById('attendanceList');
+    if (!rows.length) {
+      root.innerHTML = '<li class="muted-note">No attendance records for this date yet.</li>';
+      return;
+    }
+    root.innerHTML = rows.map((item) => `
+      <li class="attendance-row">
+        <div>
+          <strong>${item.studentName}</strong>
+          <p class="muted-note">Class ${item.class} | ${item.center}</p>
+        </div>
+        <div class="attendance-actions">
+          <button class="btn ${item.present ? 'btn-primary' : 'btn-outline'} small-btn" type="button" data-attendance-id="${item.studentId}" data-attendance-present="true">Present</button>
+          <button class="btn ${!item.present ? 'btn-primary' : 'btn-outline'} small-btn" type="button" data-attendance-id="${item.studentId}" data-attendance-present="false">Absent</button>
+        </div>
+      </li>
+    `).join('');
+  }
+
+  function renderDemos(rows) {
+    const root = document.getElementById('demoList');
+    if (!rows.length) {
+      root.innerHTML = '<li class="muted-note">No demos scheduled for this center yet.</li>';
+      return;
+    }
+    root.innerHTML = rows.map((demo) => `
+      <li class="lead-card">
+        <div>
+          <strong>${demo.studentName}</strong>
+          <p class="muted-note">${demo.classInterest}</p>
+          <p class="muted-note">${demo.phone} | ${demo.center} | ${demo.date}</p>
+        </div>
+        <div class="lead-actions">
+          <select data-demo-field="status" data-demo-id="${demo.id}">
+            <option ${demo.status === 'scheduled' ? 'selected' : ''}>scheduled</option>
+            <option ${demo.status === 'attended' ? 'selected' : ''}>attended</option>
+            <option ${demo.status === 'follow-up' ? 'selected' : ''}>follow-up</option>
+            <option ${demo.status === 'converted' ? 'selected' : ''}>converted</option>
+            <option ${demo.status === 'closed' ? 'selected' : ''}>closed</option>
+          </select>
+          <input data-demo-field="date" data-demo-id="${demo.id}" type="date" value="${demo.date}">
+          <select data-demo-field="mode" data-demo-id="${demo.id}">
+            <option ${demo.mode === 'Offline' ? 'selected' : ''}>Offline</option>
+            <option ${demo.mode === 'Online' ? 'selected' : ''}>Online</option>
+          </select>
+          <textarea data-demo-field="note" data-demo-id="${demo.id}" rows="2">${demo.note || ''}</textarea>
+          <button class="btn btn-outline small-btn" type="button" data-save-demo="${demo.id}">Save Demo Update</button>
+        </div>
+      </li>
+    `).join('');
+  }
+
+  function renderBatches(rows) {
+    const root = document.getElementById('batchList');
+    if (!rows.length) {
+      root.innerHTML = '<li class="muted-note">No batches for this center yet.</li>';
+      return;
+    }
+    root.innerHTML = rows.map((batch) => `
+      <li class="lead-card">
+        <div>
+          <strong>${batch.program}</strong>
+          <p class="muted-note">${batch.center || 'Unassigned'} | ${batch.mode || '-'} | ${batch.timing || '-'}</p>
+          <p class="muted-note">${batch.type} | Starts ${batch.starts} | Seats ${batch.seats || 0}</p>
+          <p class="muted-note">Teacher: ${batch.teacher || 'Not assigned'}</p>
+        </div>
+        <div class="inline-actions">
+          <button class="btn btn-outline small-btn" type="button" data-delete-batch="${batch.id}">Delete</button>
+        </div>
+      </li>
+    `).join('');
+  }
+
+  function renderAdminTests(rows) {
+    const root = document.getElementById('testAdminList');
+    if (!rows.length) {
+      root.innerHTML = '<li class="muted-note">No test entries yet.</li>';
+      return;
+    }
+    root.innerHTML = rows.slice(0, 10).map((item) => `
+      <li>
+        <strong>${item.exam} - ${item.subject}</strong>
+        <p class="muted-note">${item.studentName || item.studentId} | ${item.score}/${item.maxMarks}</p>
+      </li>
+    `).join('');
+  }
+
+  function renderFeeHistory(rows) {
+    const root = document.getElementById('feeHistoryList');
+    if (!rows.length) {
+      root.innerHTML = '<li class="muted-note">No fee history for this center yet.</li>';
+      return;
+    }
+    root.innerHTML = rows.slice(0, 10).map((item) => `
+      <li>
+        <strong>${item.studentName}</strong>
+        <p class="muted-note">INR ${item.amount} | ${item.mode} | ${item.date}</p>
+        <p class="muted-note">${item.note || 'No note'}</p>
+      </li>
+    `).join('');
+  }
+
+  function renderAttendanceReport(rows) {
+    const root = document.getElementById('attendanceReportList');
+    if (!rows.length) {
+      root.innerHTML = '<li class="muted-note">No attendance records found for the selected range.</li>';
+      return;
+    }
+    root.innerHTML = rows.slice(0, 20).map((item) => `
+      <li>
+        <strong>${item.studentName}</strong>
+        <p class="muted-note">${item.date} | Class ${item.class} | ${item.center}</p>
+        <p class="muted-note">${item.present ? 'Present' : 'Absent'}</p>
+      </li>
+    `).join('');
+  }
+
+  function populateStudentSelects() {
+    const options = allStudents.map((student) => `<option value="${student.id}">${student.name} - Class ${student.class}</option>`).join('');
+    document.getElementById('testStudent').innerHTML = options || '<option value="">No students</option>';
+    document.getElementById('feeStudent').innerHTML = options || '<option value="">No students</option>';
+  }
+
+  function renderActivity(leads, events) {
+    document.getElementById('leadList').innerHTML = (leads || []).map((l) => `
+      <li>
+        <strong>${l.source || 'lead'}</strong>
+        <p class="muted-note">${l.details?.name || l.details?.email || 'Unknown contact'}</p>
+      </li>
+    `).join('') || '<li class="muted-note">No leads yet.</li>';
+
+    document.getElementById('eventList').innerHTML = (events || []).map((e) => `
+      <li>
+        <strong>${e.event || e.type || 'event'}</strong>
+        <p class="muted-note">${e.createdAt ? new Date(e.createdAt).toLocaleString() : 'Recent activity'}</p>
+      </li>
+    `).join('') || '<li class="muted-note">No events yet.</li>';
+  }
+
+  async function loadSummary() {
+    const res = await fetch(`/api/admin/summary?center=${encodeURIComponent(activeCenter())}`, { headers: getAuthHeaders() });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'summary failed');
+    const s = data.summary || {};
+    document.getElementById('st_total').textContent = s.totalStudents ?? '--';
+    document.getElementById('st_teachers').textContent = s.teachers ?? '--';
+    document.getElementById('st_att').textContent = `${s.attendance ?? '--'}%`;
+    document.getElementById('st_fees').textContent = s.feesCollectedUnits ?? '--';
+    document.getElementById('st_new').textContent = s.newAdmissions ?? '--';
+    document.getElementById('st_tickets').textContent = s.openTickets ?? '--';
+  }
+
+  async function loadStudents() {
+    const res = await fetch(`/api/admin/students?center=${encodeURIComponent(activeCenter())}`, { headers: getAuthHeaders() });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'student load failed');
+    allStudents = data.students || [];
+    applyStudentFilters();
+  }
+
+  async function loadTeachers() {
+    const res = await fetch(`/api/admin/teachers?center=${encodeURIComponent(activeCenter())}`, { headers: getAuthHeaders() });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'teacher load failed');
+    allTeachers = data.teachers || [];
+    renderTeachers(allTeachers);
+  }
+
+  async function loadActivity() {
+    const res = await fetch(`/api/admin/activity?center=${encodeURIComponent(activeCenter())}`, { headers: getAuthHeaders() });
+    const data = await res.json().catch(() => ({}));
+    renderActivity(data.leads || [], data.events || []);
+  }
+
+  async function loadAnnouncements() {
+    const res = await fetch('/api/admin/announcements', { headers: getAuthHeaders() });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'announcement load failed');
+    renderAnnouncements(data.announcements || []);
+  }
+
+  async function loadFeeReminders() {
+    const res = await fetch(`/api/admin/fee-reminders?center=${encodeURIComponent(activeCenter())}`, { headers: getAuthHeaders() });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'fee reminders failed');
+    feeReminders = data.reminders || [];
+    renderFeeReminders(feeReminders);
+  }
+
+  async function loadLeadPipeline() {
+    const res = await fetch(`/api/admin/leads?center=${encodeURIComponent(activeCenter())}`, { headers: getAuthHeaders() });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'lead pipeline failed');
+    allLeads = data.leads || [];
+    renderLeadPipeline(allLeads);
+  }
+
+  async function loadAttendance() {
+    const date = document.getElementById('attendanceDate').value || new Date().toISOString().slice(0, 10);
+    const res = await fetch(`/api/admin/attendance?center=${encodeURIComponent(activeCenter())}&date=${encodeURIComponent(date)}`, { headers: getAuthHeaders() });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'attendance failed');
+    allAttendance = data.attendance || [];
+    renderAttendance(allAttendance);
+  }
+
+  async function loadDemos() {
+    const res = await fetch(`/api/admin/demos?center=${encodeURIComponent(activeCenter())}`, { headers: getAuthHeaders() });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'demos failed');
+    allDemos = data.demos || [];
+    renderDemos(allDemos);
+  }
+
+  async function loadBatches() {
+    const res = await fetch(`/api/admin/batches?center=${encodeURIComponent(activeCenter())}`, { headers: getAuthHeaders() });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'batches failed');
+    allBatches = data.batches || [];
+    renderBatches(allBatches);
+  }
+
+  async function loadTests() {
+    const res = await fetch(`/api/admin/tests?center=${encodeURIComponent(activeCenter())}`, { headers: getAuthHeaders() });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'tests failed');
+    const studentsById = Object.fromEntries(allStudents.map((student) => [student.id, student]));
+    allTests = (data.tests || []).map((test) => ({
+      ...test,
+      studentName: studentsById[test.studentId]?.name || test.studentId
+    }));
+    renderAdminTests(allTests);
+  }
+
+  async function loadFeeHistory() {
+    const res = await fetch(`/api/admin/fee-history?center=${encodeURIComponent(activeCenter())}`, { headers: getAuthHeaders() });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'fee history failed');
+    feeHistory = data.history || [];
+    renderFeeHistory(feeHistory);
+  }
+
+  async function loadAttendanceReport() {
+    const params = new URLSearchParams({
+      center: activeCenter(),
+      dateFrom: document.getElementById('reportDateFrom').value || '',
+      dateTo: document.getElementById('reportDateTo').value || ''
+    });
+    const res = await fetch(`/api/admin/attendance-report?${params.toString()}`, { headers: getAuthHeaders() });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'attendance report failed');
+    renderAttendanceReport(data.report || []);
+  }
+
+  function applyStudentFilters() {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const fee = document.getElementById('feeFilter').value;
+    const filtered = allStudents.filter((s) => {
+      const queryText = `${s.name || ''} ${s.class || ''} ${s.guardian || ''} ${s.status || ''}`.toLowerCase();
+      const queryMatch = queryText.includes(q);
+      const feeMatch = fee === 'all' || String(s.feeStatus || '').toLowerCase().includes(fee);
+      return queryMatch && feeMatch;
+    });
+    renderStudents(filtered);
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).close();
+  }
+
+  async function addStudent() {
+    const payload = {
+      name: document.getElementById('s_name').value.trim(),
+      class: document.getElementById('s_class').value.trim(),
+      guardian: document.getElementById('s_guardian').value.trim(),
+      attendance: Number(document.getElementById('s_att').value || 0),
+      center: document.getElementById('s_center').value,
+      batch: document.getElementById('s_batch').value.trim(),
+      monthlyFee: Number(document.getElementById('s_fee_amount').value || 0),
+      lastPaymentDate: document.getElementById('s_last_payment').value,
+      feeStatus: document.getElementById('s_fee').value,
+      status: document.getElementById('s_status').value
+    };
+    const res = await fetch('/api/admin/students', {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Unable to save student');
+    closeModal('studentModal');
+    await Promise.all([loadSummary(), loadStudents(), loadFeeReminders()]);
+    populateStudentSelects();
+  }
+
+  async function addTeacher() {
+    const payload = {
+      name: document.getElementById('t_name').value.trim(),
+      subject: document.getElementById('t_subject').value.trim(),
+      classes: Number(document.getElementById('t_classes').value || 0),
+      center: document.getElementById('t_center').value,
+      status: document.getElementById('t_status').value
+    };
+    const res = await fetch('/api/admin/teachers', {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Unable to save teacher');
+    closeModal('teacherModal');
+    await Promise.all([loadSummary(), loadTeachers()]);
+  }
+
+  async function updateFeeReminder(studentId) {
+    const current = feeReminders.find((item) => item.id === studentId);
+    if (!current) throw new Error('Student not found for fee update');
+    const feeStatus = prompt('Enter fee status: Paid / Partial / Due', current.feeStatus || 'Due');
+    if (!feeStatus) return;
+    const lastPaymentDate = prompt('Enter last payment date (YYYY-MM-DD)', current.lastPaymentDate === 'Not recorded' ? '' : (current.lastPaymentDate || ''));
+    const res = await fetch(`/api/admin/students/${studentId}/fee`, {
+      method: 'PATCH',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ feeStatus, lastPaymentDate })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Unable to update fee');
+    await Promise.all([loadStudents(), loadFeeReminders(), loadSummary()]);
+  }
+
+  async function markAttendance(studentId, present) {
+    const date = document.getElementById('attendanceDate').value || new Date().toISOString().slice(0, 10);
+    const res = await fetch('/api/admin/attendance', {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ studentId, date, present })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Unable to save attendance');
+    await Promise.all([loadAttendance(), loadStudents(), loadSummary()]);
+  }
+
+  async function createDemo() {
+    const payload = {
+      studentName: document.getElementById('demoStudentName').value.trim(),
+      phone: document.getElementById('demoPhone').value.trim(),
+      classInterest: document.getElementById('demoClassInterest').value,
+      center: document.getElementById('demoCenter').value,
+      mode: document.getElementById('demoMode').value,
+      date: document.getElementById('demoDate').value,
+      note: document.getElementById('demoNote').value.trim()
+    };
+    const status = document.getElementById('demoStatus');
+    status.textContent = 'Scheduling demo...';
+    const res = await fetch('/api/admin/demos', {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Unable to schedule demo');
+    status.textContent = 'Demo scheduled successfully.';
+    document.getElementById('demoStudentName').value = '';
+    document.getElementById('demoPhone').value = '';
+    document.getElementById('demoClassInterest').value = '';
+    document.getElementById('demoDate').value = '';
+    document.getElementById('demoNote').value = '';
+    await loadDemos();
+  }
+
+  async function createBatch() {
+    const payload = {
+      program: document.getElementById('batchProgram').value.trim(),
+      type: document.getElementById('batchType').value,
+      starts: document.getElementById('batchStarts').value,
+      timing: document.getElementById('batchTiming').value.trim(),
+      mode: document.getElementById('batchMode').value.trim(),
+      seats: Number(document.getElementById('batchSeats').value || 0),
+      teacher: document.getElementById('batchTeacher').value.trim(),
+      center: document.getElementById('batchCenter').value
+    };
+    const status = document.getElementById('batchStatus');
+    status.textContent = 'Saving batch...';
+    const res = await fetch('/api/admin/batches', {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Unable to save batch');
+    status.textContent = 'Batch saved successfully.';
+    document.getElementById('batchProgram').value = '';
+    document.getElementById('batchStarts').value = '';
+    document.getElementById('batchTiming').value = '';
+    document.getElementById('batchMode').value = '';
+    document.getElementById('batchSeats').value = '';
+    document.getElementById('batchTeacher').value = '';
+    await loadBatches();
+  }
+
+  async function deleteBatch(id) {
+    const res = await fetch(`/api/admin/batches/${id}`, {
+      method: 'DELETE',
+      headers: getAuthHeaders()
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Unable to delete batch');
+    await loadBatches();
+  }
+
+  async function createTest() {
+    const payload = {
+      studentId: document.getElementById('testStudent').value,
+      exam: document.getElementById('testExam').value.trim(),
+      subject: document.getElementById('testSubject').value.trim(),
+      score: Number(document.getElementById('testScore').value || 0),
+      maxMarks: Number(document.getElementById('testMaxMarks').value || 100)
+    };
+    const status = document.getElementById('testStatus');
+    status.textContent = 'Saving test result...';
+    const res = await fetch('/api/admin/tests', {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Unable to save test result');
+    status.textContent = 'Test result saved.';
+    document.getElementById('testExam').value = '';
+    document.getElementById('testSubject').value = '';
+    document.getElementById('testScore').value = '';
+    document.getElementById('testMaxMarks').value = '100';
+    await loadTests();
+  }
+
+  async function recordFeeHistory() {
+    const payload = {
+      studentId: document.getElementById('feeStudent').value,
+      amount: Number(document.getElementById('feeAmount').value || 0),
+      date: document.getElementById('feeDate').value,
+      mode: document.getElementById('feeMode').value,
+      note: document.getElementById('feeNote').value.trim()
+    };
+    const status = document.getElementById('feeHistoryStatus');
+    status.textContent = 'Recording payment...';
+    const res = await fetch('/api/admin/fee-history', {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Unable to record fee history');
+    status.textContent = 'Payment recorded successfully.';
+    document.getElementById('feeAmount').value = '';
+    document.getElementById('feeDate').value = '';
+    document.getElementById('feeNote').value = '';
+    await Promise.all([loadFeeHistory(), loadFeeReminders(), loadStudents(), loadSummary()]);
+  }
+
+  async function saveDemoUpdate(id) {
+    const fields = [...document.querySelectorAll(`[data-demo-id="${id}"]`)];
+    const payload = {};
+    fields.forEach((field) => {
+      const key = field.getAttribute('data-demo-field');
+      if (key) payload[key] = field.value;
+    });
+    const res = await fetch(`/api/admin/demos/${id}`, {
+      method: 'PATCH',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Unable to update demo');
+    await loadDemos();
+  }
+
+  async function saveLeadUpdate(id) {
+    const fields = [...document.querySelectorAll(`[data-lead-id="${id}"]`)];
+    const payload = {};
+    fields.forEach((field) => {
+      const key = field.getAttribute('data-lead-field');
+      if (key) payload[key] = field.value;
+    });
+    payload.status = payload.pipelineStage === 'closed' || payload.pipelineStage === 'admission done' ? 'completed' : 'follow-up';
+    const res = await fetch(`/api/admin/leads/${id}`, {
+      method: 'PATCH',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Unable to update lead');
+    await Promise.all([loadLeadPipeline(), loadActivity(), loadSummary()]);
+  }
+
+  async function convertLeadToAdmission(id) {
+    const fields = [...document.querySelectorAll(`[data-lead-id="${id}"]`)];
+    const payload = { convertToAdmission: true };
+    fields.forEach((field) => {
+      const key = field.getAttribute('data-lead-field');
+      if (key) payload[key] = field.value;
+    });
+    const res = await fetch(`/api/admin/leads/${id}`, {
+      method: 'PATCH',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Unable to convert lead');
+    await reloadAdminData();
+  }
+
+  async function reloadAdminData() {
+    await Promise.all([
+      loadSummary(),
+      loadStudents(),
+      loadTeachers(),
+      loadActivity(),
+      loadAnnouncements(),
+      loadFeeReminders(),
+      loadLeadPipeline(),
+      loadAttendance(),
+      loadDemos(),
+      loadBatches(),
+      loadFeeHistory()
+    ]);
+    populateStudentSelects();
+    await loadTests();
+  }
+
+  async function publishAnnouncement() {
+    const status = document.getElementById('announcementStatus');
+    const payload = {
+      title: document.getElementById('annTitle').value.trim(),
+      message: document.getElementById('annMessage').value.trim(),
+      date: document.getElementById('annDate').value
+    };
+    status.textContent = 'Publishing announcement...';
+    const res = await fetch('/api/admin/announcements', {
+      method: 'POST',
+      headers: getAuthHeaders(),
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Unable to publish announcement');
+    status.textContent = 'Announcement published successfully.';
+    document.getElementById('annTitle').value = '';
+    document.getElementById('annMessage').value = '';
+    document.getElementById('annDate').value = '';
+    await loadAnnouncements();
+  }
+
+  document.getElementById('openStudentModal').onclick = () => document.getElementById('studentModal').showModal();
+  document.getElementById('openTeacherModal').onclick = () => document.getElementById('teacherModal').showModal();
+  document.getElementById('saveStudentBtn').onclick = () => addStudent().catch((e) => alert(e.message));
+  document.getElementById('saveTeacherBtn').onclick = () => addTeacher().catch((e) => alert(e.message));
+  document.getElementById('publishAnnouncementBtn').onclick = () => publishAnnouncement().catch((e) => {
+    document.getElementById('announcementStatus').textContent = e.message;
+  });
+  document.getElementById('saveDemoBtn').onclick = () => createDemo().catch((e) => {
+    document.getElementById('demoStatus').textContent = e.message;
+  });
+  document.getElementById('saveBatchBtn').onclick = () => createBatch().catch((e) => {
+    document.getElementById('batchStatus').textContent = e.message;
+  });
+  document.getElementById('saveTestBtn').onclick = () => createTest().catch((e) => {
+    document.getElementById('testStatus').textContent = e.message;
+  });
+  document.getElementById('saveFeeHistoryBtn').onclick = () => recordFeeHistory().catch((e) => {
+    document.getElementById('feeHistoryStatus').textContent = e.message;
+  });
+  document.getElementById('searchInput').addEventListener('input', applyStudentFilters);
+  document.getElementById('feeFilter').addEventListener('change', applyStudentFilters);
+  document.getElementById('centerFilter').addEventListener('change', () => {
+    reloadAdminData().catch((e) => alert(e.message));
+  });
+  document.getElementById('attendanceDate').value = new Date().toISOString().slice(0, 10);
+  document.getElementById('attendanceDate').addEventListener('change', () => {
+    loadAttendance().catch((e) => alert(e.message));
+  });
+  document.getElementById('loadAttendanceReportBtn').addEventListener('click', () => {
+    loadAttendanceReport().catch((e) => alert(e.message));
+  });
+  document.getElementById('scrollAnnouncementsBtn').addEventListener('click', () => {
+    document.getElementById('announcementsSec').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  document.getElementById('logoutBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    localStorage.removeItem('lp_user');
+    window.location.href = 'login.html';
+  });
+
+  const user = JSON.parse(localStorage.getItem('lp_user') || '{}');
+  if (user?.name) document.getElementById('profileName').textContent = user.name;
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-save-lead]');
+    if (btn) {
+      saveLeadUpdate(btn.getAttribute('data-save-lead')).catch((err) => alert(err.message));
+      return;
+    }
+    const feeBtn = e.target.closest('[data-update-fee]');
+    if (feeBtn) {
+      updateFeeReminder(feeBtn.getAttribute('data-update-fee')).catch((err) => alert(err.message));
+      return;
+    }
+    const attBtn = e.target.closest('[data-attendance-id]');
+    if (attBtn) {
+      markAttendance(attBtn.getAttribute('data-attendance-id'), attBtn.getAttribute('data-attendance-present') === 'true').catch((err) => alert(err.message));
+      return;
+    }
+    const demoBtn = e.target.closest('[data-save-demo]');
+    if (demoBtn) {
+      saveDemoUpdate(demoBtn.getAttribute('data-save-demo')).catch((err) => alert(err.message));
+      return;
+    }
+    const deleteBatchBtn = e.target.closest('[data-delete-batch]');
+    if (deleteBatchBtn) {
+      deleteBatch(deleteBatchBtn.getAttribute('data-delete-batch')).catch((err) => alert(err.message));
+      return;
+    }
+    const convertLeadBtn = e.target.closest('[data-convert-lead]');
+    if (convertLeadBtn) {
+      convertLeadToAdmission(convertLeadBtn.getAttribute('data-convert-lead')).catch((err) => alert(err.message));
+      return;
+    }
+  });
+
+  reloadAdminData().catch((err) => {
+    console.error(err);
+    alert('Unable to load full admin data. Please restart the backend and sign in again.');
+  });
+</script>
+</body>
+</html>

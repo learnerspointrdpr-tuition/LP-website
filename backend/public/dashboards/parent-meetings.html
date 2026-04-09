@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parent Meetings | Learners' Point</title>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+</head>
+<body>
+<div class="dashboard-layout">
+  <aside class="sidebar">
+    <a class="logo" href="../index.html"><img src="../assets/images/logo.png" alt="Learners' Point logo"></a>
+    <nav class="side-menu">
+      <a href="parent.html">Overview</a>
+      <a href="parent-children.html">Children</a>
+      <a class="active" href="parent-meetings.html">Meetings</a>
+      <a href="#" id="logoutBtn">Logout</a>
+    </nav>
+  </aside>
+  <main class="main-panel">
+    <header class="page-intro">
+      <div class="page-kicker">Parent Module</div>
+      <h1 class="page-title">Parent Meetings</h1>
+      <p class="page-copy">Book mentor discussions, review past meetings, and stay updated on recent test performance with less friction.</p>
+    </header>
+    <section class="section" style="padding:0;">
+      <div class="grid grid-2">
+        <article class="panel-surface panel-surface--tint">
+          <h3>Book Meeting</h3>
+          <div class="ui-stack" style="margin-top:12px;">
+            <input id="meetingDate" class="ui-input" type="date">
+            <select id="meetingMode" class="ui-input"><option value="In-Person">In-Person</option><option value="Online">Online</option><option value="Phone Call">Phone Call</option></select>
+            <select id="meetingChild" class="ui-input"></select>
+            <textarea id="meetingNote" class="ui-input" rows="3" placeholder="Concern or purpose"></textarea>
+            <button id="bookMeetingBtn" class="btn btn-primary" type="button">Book Slot</button>
+            <p id="meetingStatus" class="muted"></p>
+          </div>
+        </article>
+        <article class="panel-surface">
+          <h3>Booked Meetings</h3>
+          <ul id="meetingList" class="ui-list" style="margin-top:12px;"></ul>
+        </article>
+      </div>
+      <article class="panel-surface" style="margin-top:16px;">
+        <h3>Recent Test Results</h3>
+        <ul id="testList" class="ui-list" style="margin-top:12px;"></ul>
+      </article>
+    </section>
+  </main>
+</div>
+<script src="../auth-guard.js"></script>
+<script>
+  let children = [];
+  function getHeaders() {
+    const user = JSON.parse(localStorage.getItem('lp_user') || '{}');
+    return user?.token ? { Authorization: `Bearer ${user.token}` } : {};
+  }
+  function populate(childrenData) {
+    document.getElementById('meetingChild').innerHTML = childrenData.map((c) => `<option value="${c.id}">${c.name} - Class ${c.class}</option>`).join('');
+  }
+  async function loadPortal() {
+    const res = await fetch('/api/portal/parent/1', { headers: getHeaders() });
+    const data = await res.json();
+    const parent = data.parent || {};
+    children = parent.children || [];
+    populate(children);
+    document.getElementById('meetingList').innerHTML = (parent.meetings || []).map((item) => `
+      <li>
+        <strong>${item.date} - ${item.mode}</strong>
+        <p class="muted">${item.note}</p>
+        <p class="muted">Status: ${item.status}</p>
+      </li>
+    `).join('') || '<li class="muted">No meetings booked yet.</li>';
+    document.getElementById('testList').innerHTML = (parent.tests || []).map((item) => `
+      <li>
+        <strong>${item.exam} - ${item.subject}</strong>
+        <p class="muted">${item.studentId} | ${item.score}/${item.maxMarks}</p>
+      </li>
+    `).join('') || '<li class="muted">No test results available.</li>';
+  }
+  async function bookMeeting() {
+    const payload = {
+      date: document.getElementById('meetingDate').value,
+      mode: document.getElementById('meetingMode').value,
+      childId: document.getElementById('meetingChild').value,
+      note: document.getElementById('meetingNote').value.trim()
+    };
+    const status = document.getElementById('meetingStatus');
+    const res = await fetch('/api/portal/parent/meetings', { method: 'POST', headers: { 'Content-Type': 'application/json', ...getHeaders() }, body: JSON.stringify(payload) });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Unable to book meeting');
+    status.textContent = `Meeting booked for ${data.meeting.date}.`;
+    await loadPortal();
+  }
+  document.getElementById('bookMeetingBtn').addEventListener('click', () => bookMeeting().catch((e) => {
+    document.getElementById('meetingStatus').textContent = e.message;
+  }));
+  document.getElementById('logoutBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    localStorage.removeItem('lp_user');
+    window.location.href = '../login.html';
+  });
+  loadPortal().catch((err) => alert(err.message));
+</script>
+</body>
+</html>
