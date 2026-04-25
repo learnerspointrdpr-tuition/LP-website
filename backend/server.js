@@ -5,6 +5,11 @@ const express = require('express');
 const cors = require('cors');
 const XLSX = require('xlsx');
 const nodemailer = require('nodemailer');
+const mongoose = require("mongoose");
+
+mongoose.connect(process.env.MONGO_URI)
+  .then(() => console.log("MongoDB Connected"))
+  .catch(err => console.log("DB Error:", err));
 
 // ✅ FIXED HERE
 const { router: authRouter, seedDefaultUsers, authMiddleware } = require('./auth-routes');
