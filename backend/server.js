@@ -10,7 +10,7 @@ const nodemailer = require('nodemailer');
 const { router: authRouter, seedDefaultUsers, authMiddleware } = require('./auth-routes');
 
 const app = express();
-const PORT = Number(process.env.PORT || 3000);
+const PORT = process.env.PORT || 5000;
 const OWNER_EXPORT_KEY = process.env.OWNER_EXPORT_KEY || 'LP-Owner-2026-Secure';
 const DATA_DIR = path.join(__dirname, 'data');
 const LEADS_FILE = path.join(DATA_DIR, 'leads.json');
@@ -973,7 +973,7 @@ app.get('/api/health', (_req, res) => {
   res.json({ ok: true, service: 'learners-point-backend' });
 });
 
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(require("path").join(__dirname, "public")));
 
 app.get('/', (_req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
@@ -984,7 +984,7 @@ app.get('*', (_req, res) => {
 });
 
 seedDefaultUsers().then(() => {
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Learners' Point backend running on http://0.0.0.0:${PORT}`);
+  app.listen(PORT, () => {
+    console.log("Server running on port " + PORT);
   });
 });
