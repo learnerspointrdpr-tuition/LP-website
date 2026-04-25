@@ -7,12 +7,13 @@ const XLSX = require('xlsx');
 const nodemailer = require('nodemailer');
 const mongoose = require("mongoose");
 
-mongoose.connect(process.env.MONGO_URI)
+mongoose.connect(process.env.MONGO_URI, { dbName: "learnerspoint" })
   .then(() => console.log("MongoDB Connected"))
   .catch(err => console.log("DB Error:", err));
 
 // ✅ FIXED HERE
 const { router: authRouter, seedDefaultUsers, authMiddleware } = require('./auth-routes');
+const Lead = require("./models/Lead");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -290,30 +291,33 @@ app.post('/api/otp/verify', (req, res) => {
   return res.json({ ok: true, otpVerificationToken });
 });
 
-app.post('/api/leads', (req, res) => {
-  const { source = 'general_form', action = 'general_form', details = {}, otpVerificationToken = '' } = req.body || {};
-  const verified = verifiedOtpTokens.get(String(otpVerificationToken).trim());
-  if (!verified || Date.now() > verified.expiresAt) {
-    return res.status(400).json({ error: 'OTP verification required' });
-  }
+app.post("/api/leads", async (req, res) => {
+  try {
+    const body = req.body || {};
+    const details = body.details || {};
+    const {
+      name = details.name || details.studentName || details.student_name,
+      phone = details.phone,
+      email = details.email,
+      class: cls = details.class || details.interest || details.classInterest,
+      notes = details.notes || details.message || details.note
+    } = body;
 
-  verifiedOtpTokens.delete(String(otpVerificationToken).trim());
-  const leads = getNormalizedLeads();
-  const newLead = {
-    id: makeId('lead'),
-    createdAt: new Date().toISOString(),
-    status: 'new',
-    pipelineStage: String(action).includes('demo') ? 'demo requested' : 'new inquiry',
-    assignedCenter: String(details.center || '').trim() || 'Unassigned',
-    followUpDate: '',
-    note: '',
-    source,
-    action,
-    details
-  };
-  leads.unshift(newLead);
-  saveNormalizedLeads(leads);
-  return res.json({ ok: true, lead: newLead });
+    const newLead = new Lead({
+      name,
+      phone,
+      email,
+      class: cls,
+      notes
+    });
+
+    await newLead.save();
+
+    res.json({ ok: true, message: "Lead saved" });
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ ok: false });
+  }
 });
 
 app.post('/api/analytics/event', (req, res) => {
